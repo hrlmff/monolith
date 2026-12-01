@@ -130,6 +130,21 @@
     }
 
     /* =====================================================================
+       BOTTOM NAVIGATION BAR — IMMUNE TO iOS STICKY :HOVER
+       ===================================================================== */
+    .nav-tab-btn {
+      background-color: transparent;
+      color: var(--text-muted);
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+    .nav-tab-btn.is-active,
+    .nav-tab-btn.is-active:hover,
+    .nav-tab-btn.is-active:focus {
+      background-color: var(--accent) !important;
+      color: var(--accent-fg) !important;
+    }
+
+    /* =====================================================================
        TACTILE MONOCHROME BUTTON SYSTEM + LIVE ADMIN OVERRIDES
        ===================================================================== */
 
@@ -166,9 +181,11 @@
       transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
       cursor: pointer;
     }
-    .btn-mono-outline:hover {
-      background-color: var(--accent);
-      color: var(--accent-fg);
+    @media (hover: hover) {
+      .btn-mono-outline:hover {
+        background-color: var(--accent);
+        color: var(--accent-fg);
+      }
     }
     .btn-mono-outline:active {
       transform: scale(0.97);
@@ -186,9 +203,11 @@
       transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
       cursor: pointer;
     }
-    .btn-mono-subtle:hover {
-      border-color: var(--accent);
-      background-color: var(--bg-card);
+    @media (hover: hover) {
+      .btn-mono-subtle:hover {
+        border-color: var(--accent);
+        background-color: var(--bg-card);
+      }
     }
     .btn-mono-subtle:active {
       transform: scale(0.97);
@@ -258,14 +277,11 @@
       transition: all 0.15s ease;
       cursor: pointer;
     }
-    .pill-mono:hover {
-      border-color: var(--accent);
-      color: var(--text-main);
-    }
-    .pill-mono.is-active {
-      background-color: var(--accent);
-      color: var(--accent-fg);
-      border-color: var(--accent);
+    .pill-mono.is-active,
+    .pill-mono.is-active:hover {
+      background-color: var(--accent) !important;
+      color: var(--accent-fg) !important;
+      border-color: var(--accent) !important;
       font-weight: 700;
     }
 
@@ -293,7 +309,6 @@
       cursor: pointer;
       user-select: none;
     }
-    .stepper-btn:hover,
     .stepper-btn:active {
       background-color: #09090B;
       color: #FFFFFF;
@@ -316,12 +331,17 @@
       transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
       cursor: pointer;
     }
-    .btn-ai-ticket:hover {
-      background-color: var(--bg-subtle);
-    }
     .btn-ai-ticket:active {
       transform: translateY(2px);
       box-shadow: 0 0 0 var(--accent);
+    }
+
+    /* 7. Executed AI Receipt Card inside Chat */
+    .ai-receipt-box {
+      border-radius: calc(var(--radius-card) * 0.85);
+      background-color: #F5F5F7;
+      border: 1.5px solid #09090B;
+      padding: 9px 11px;
     }
 
     /* Custom Range Slider in Pure Monochrome */
@@ -508,7 +528,7 @@
 
       <!-- Monochrome Chat Composer -->
       <form id="chatComposerForm" onsubmit="submitChatMessage(event)" class="shrink-0 bg-white border-t border-[#E4E4E7] px-3 py-2.5 flex items-end gap-2 transition-all">
-        <button type="button" onclick="toggleAttachPopup()" aria-label="Прикрепить фото или документ" title="Прикрепить фото или файл" class="w-10 h-10 rounded-xl bg-white border-[1.5px] border-[#09090B] text-[#09090B] hover:bg-[#09090B] hover:text-white active:scale-95 transition-all flex items-center justify-center shrink-0">
+        <button type="button" onclick="toggleAttachPopup()" aria-label="Прикрепить фото или документ" title="Прикрепить фото или файл" class="w-10 h-10 rounded-xl bg-white border-[1.5px] border-[#09090B] text-[#09090B] active:scale-95 transition-all flex items-center justify-center shrink-0">
           <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
@@ -519,7 +539,7 @@
           <textarea id="chatComposerInput" rows="1" placeholder="Напиши тренеру или прикрепи фото..." oninput="handleComposerResize(this)" onkeydown="handleComposerKeydown(event)" class="flex-1 bg-transparent text-[14px] text-[#09090B] placeholder-[#A1A1AA] leading-snug py-1 outline-none resize-none max-h-28"></textarea>
         </div>
 
-        <button id="chatComposerSendBtn" type="submit" aria-label="Отправить" class="w-10 h-10 rounded-xl bg-[#09090B] text-white hover:bg-[#27272A] active:scale-95 transition-all flex items-center justify-center shrink-0">
+        <button id="chatComposerSendBtn" type="submit" aria-label="Отправить" class="w-10 h-10 rounded-xl bg-[#09090B] text-white active:scale-95 transition-all flex items-center justify-center shrink-0">
           <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="19" x2="12" y2="5" />
             <polyline points="5 12 12 5 19 12" />
@@ -544,11 +564,11 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <button type="button" id="restTimerStartBtn" onclick="toggleRestTimer()" class="px-4 py-2.5 rounded-xl bg-white text-[#09090B] hover:bg-[#F5F5F7] active:scale-95 transition-all text-xs font-bold flex items-center gap-1.5">
+            <button type="button" id="restTimerStartBtn" onclick="toggleRestTimer()" class="px-4 py-2.5 rounded-xl bg-white text-[#09090B] active:scale-95 transition-all text-xs font-bold flex items-center gap-1.5">
               <span id="restTimerIcon" class="pointer-events-none">▶</span>
               <span id="restTimerLabel" class="pointer-events-none">Старт</span>
             </button>
-            <button type="button" onclick="resetRestTimer()" aria-label="Сброс таймера" class="w-10 h-10 rounded-xl bg-[#18181B] border border-[#27272A] text-white hover:border-white active:scale-95 transition-all flex items-center justify-center text-sm font-bold">
+            <button type="button" onclick="resetRestTimer()" aria-label="Сброс таймера" class="w-10 h-10 rounded-xl bg-[#18181B] border border-[#27272A] text-white active:scale-95 transition-all flex items-center justify-center text-sm font-bold">
               ↺
             </button>
           </div>
@@ -594,7 +614,7 @@
       <form id="newDayInlineForm" onsubmit="createWorkoutDay(event)" class="hidden rounded-2xl bg-white border-[1.5px] border-[#09090B] p-4 space-y-3 shadow-sm">
         <div class="flex items-center justify-between">
           <span class="font-display text-xs font-extrabold uppercase tracking-wider text-[#09090B]">Новый тренировочный день</span>
-          <button type="button" onclick="closeNewDayModalForm()" class="text-xs font-bold text-[#71717A] hover:text-[#09090B] px-2 py-1">✕</button>
+          <button type="button" onclick="closeNewDayModalForm()" class="text-xs font-bold text-[#71717A] px-2 py-1">✕</button>
         </div>
         <input type="text" id="newDayTitleInput" required placeholder="Например: День 1 — Грудь и Спина" class="w-full rounded-xl bg-[#F5F5F7] border border-[#E4E4E7] focus:border-[#09090B] focus:bg-white px-3.5 py-2.5 text-xs font-medium text-[#09090B] outline-none" />
         <div class="flex gap-2">
@@ -706,7 +726,7 @@
               </div>
               <p id="dashKcalRemaining" class="font-mono-num text-[11px] text-[#E4E4E7] mt-1">Осталось: 2600 ккал</p>
             </div>
-            <button type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-[#18181B] border border-[#27272A] hover:border-white text-white text-[11px] font-bold transition-colors">
+            <button type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-[#18181B] border border-[#27272A] text-white text-[11px] font-bold transition-colors">
               Цель КБЖУ
             </button>
           </div>
@@ -911,25 +931,25 @@
          =================================================================== -->
     <footer class="shrink-0 z-30 bg-white border-t border-[#E4E4E7] px-3 pt-2 safe-bottom-bar">
       <nav class="bg-[#F5F5F7] border border-[#E4E4E7] rounded-2xl p-1 grid grid-cols-3 gap-1">
-        <button type="button" onclick="switchAppTab('chat')" data-tab="chat" class="nav-tab-btn py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-bold transition-all bg-[#09090B] text-white">
+        <button type="button" onclick="switchAppTab('chat')" data-tab="chat" class="nav-tab-btn is-active py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-bold">
           <svg class="w-4 h-4 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
           </svg>
           <span class="truncate pointer-events-none">ЧАТ С ИИ</span>
         </button>
 
-        <button type="button" onclick="switchAppTab('workouts')" data-tab="workouts" class="nav-tab-btn py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-bold transition-all text-[#71717A] hover:text-[#09090B]">
+        <button type="button" onclick="switchAppTab('workouts')" data-tab="workouts" class="nav-tab-btn py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-bold">
           <svg class="w-4 h-4 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 10.5v3M22 10.5v3M12 6.5v11" />
           </svg>
           <span class="truncate pointer-events-none">ТРЕНИРОВКИ</span>
         </button>
 
-        <button type="button" onclick="switchAppTab('nutrition')" data-tab="nutrition" class="nav-tab-btn py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-bold transition-all text-[#71717A] hover:text-[#09090B]">
+        <button type="button" onclick="switchAppTab('nutrition')" data-tab="nutrition" class="nav-tab-btn py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-bold">
           <svg class="w-4 h-4 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 20V10M12 20V4M6 20v-6" />
           </svg>
-          <span class="truncate pointer-events-none">КБЖУ И СОВЕТНИК</span>
+          <span class="truncate pointer-events-none">КБЖУ</span>
         </button>
       </nav>
     </footer>
@@ -1066,7 +1086,7 @@
           <button type="button" onclick="resetDesignToDefault()" class="btn-mono-outline w-full py-2.5 px-3 text-xs">
             Сбросить дизайн к стандарту (White &amp; Black)
           </button>
-          <button type="button" id="resetAllBtn" onclick="handleResetAllData()" class="w-full py-2.5 px-3 rounded-xl border border-[#E4E4E7] hover:border-[#09090B] text-xs font-bold text-[#71717A] hover:text-[#09090B] transition-colors">
+          <button type="button" id="resetAllBtn" onclick="handleResetAllData()" class="w-full py-2.5 px-3 rounded-xl border border-[#E4E4E7] text-xs font-bold text-[#71717A] transition-colors">
             Сбросить все данные (чистый лист)
           </button>
         </div>
@@ -1094,7 +1114,7 @@
     // =========================================================================
     // 1. VERSIONING, STORAGE KEYS & DEFAULT CONFIGURATIONS
     // =========================================================================
-    const APP_BUILD_VERSION = '2026.12.01.6';
+    const APP_BUILD_VERSION = '2026.12.01.7';
 
     function forceRefreshAppFromServer() {
       if (typeof showMonoToast === 'function') {
@@ -1352,10 +1372,8 @@
           {
             id: 'msg_welcome_0',
             role: 'bot',
-            text: 'Добро пожаловать в **MONOLITH // AI**.\n\nЯ помогу составить программу тренировок с нуля, рассчитать КБЖУ по фото блюда или тексту, проанализировать прикрепленные файлы и подобрать рацион под остаток твоих калорий.\n\nПросто напиши свой запрос в свободной форме или прикрепи фото — я всё пойму из контекста.',
-            time: getTimeHHMM(),
-            workoutPayload: null,
-            foodPayload: null
+            text: 'Добро пожаловать в **MONOLITH // AI**.\n\nЯ интегрирован прямо в твоё приложение и управляю всеми его разделами:\n• **КБЖУ и сводка:** отправь фото еды или напиши *«добавь это»* — я сразу запишу позиции в дневник дня.\n• **Тренировки:** помогу составить или изменить сплит и перенесу его в трекер.\n• **Заметки и биометрия:** зафиксирую вес утром, сон и самочувствие.\n\nПросто пиши запрос в свободной форме или прикрепляй фото.',
+            time: getTimeHHMM()
           }
         ];
       }
@@ -1649,13 +1667,7 @@
 
       document.querySelectorAll('.nav-tab-btn').forEach(btn => {
         const isCurrent = btn.getAttribute('data-tab') === tabKey;
-        if (isCurrent) {
-          btn.classList.add('bg-[#09090B]', 'text-white');
-          btn.classList.remove('text-[#71717A]');
-        } else {
-          btn.classList.remove('bg-[#09090B]', 'text-white');
-          btn.classList.add('text-[#71717A]');
-        }
+        btn.classList.toggle('is-active', isCurrent);
       });
 
       if (tabKey === 'workouts') renderWorkoutsView();
@@ -1703,9 +1715,9 @@
     function buildGeminiModelsList() {
       const mode = localStorage.getItem(STORE.MODEL_MODE) || 'pro_vision';
       if (mode === 'flash_fast') {
-        return ['gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+        return ['gemini-3-flash-preview', 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
       }
-      return ['gemini-3.8-flash', 'gemini-3.1-pro-preview', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-pro'];
+      return ['gemini-3.1-pro-preview', 'gemini-3-flash-preview', 'gemini-3.8-flash', 'gemini-2.5-pro', 'gemini-2.5-flash'];
     }
 
     async function discoverFallbackGeminiModels(apiKey, alreadyTried) {
@@ -1794,8 +1806,7 @@
             const rawMsg = String(err?.message || '');
             const msg = rawMsg.toLowerCase();
             if (msg.includes('api key not valid') || msg.includes('api_key_invalid') || (err.status === 400 && msg.includes('key'))) {
-              const keyErr = new Error('NO_API_KEY');
-              throw keyErr;
+              throw new Error('NO_API_KEY');
             }
 
             const suggestedMatch = rawMsg.match(/use models\/([a-zA-Z0-9._-]+)/i);
@@ -1805,20 +1816,18 @@
 
             const isOverloaded = err.status === 503 || msg.includes('high demand') || msg.includes('overloaded');
             if (isOverloaded && attempt === 0) {
-              // Brief pause then immediately try next healthy model if still busy
-              await new Promise(r => setTimeout(r, 800));
+              await new Promise(r => setTimeout(r, 700));
               break;
             }
 
             if (err.status === 429 && attempt === 0) {
-              await new Promise(r => setTimeout(r, 1200));
+              await new Promise(r => setTimeout(r, 1100));
               continue;
             }
             break;
           }
         }
 
-        // If all preset models failed (e.g. high demand or deprecated), dynamically discover live models
         if (mIdx === models.length - 1 && !discoveredExtra && apiKey) {
           discoveredExtra = true;
           const extraModels = await discoverFallbackGeminiModels(apiKey, models);
@@ -1835,7 +1844,7 @@
     }
 
     // =========================================================================
-    // 10. MULTIMODAL CHAT, FILE UPLOADS & ADMIN MODE
+    // 10. MULTIMODAL CHAT, DIRECT APP ACTION ENGINE & ADMIN MODE
     // =========================================================================
     function toggleAttachPopup() {
       const popup = document.getElementById('attachPopup');
@@ -1871,7 +1880,7 @@
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 1200;
+            const maxDim = 1100;
             let w = img.width;
             let h = img.height;
             if (w > maxDim || h > maxDim) {
@@ -1888,7 +1897,7 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
             const base64 = dataUrl.split(',')[1];
             resolve({
               name: file.name || 'photo.jpg',
@@ -1975,7 +1984,7 @@
             : `<span class="w-7 h-7 rounded-lg bg-[#09090B] text-white flex items-center justify-center font-mono-num text-[10px] font-bold">DOC</span>`
           }
           <span class="text-[11px] font-semibold text-[#09090B] max-w-[110px] truncate">${escapeHTML(att.name)}</span>
-          <button type="button" onclick="removeQueuedAttachment(${idx})" class="w-5 h-5 rounded-md bg-[#F5F5F7] hover:bg-[#09090B] hover:text-white text-[10px] font-bold flex items-center justify-center">✕</button>
+          <button type="button" onclick="removeQueuedAttachment(${idx})" class="w-5 h-5 rounded-md bg-[#F5F5F7] text-[10px] font-bold flex items-center justify-center">✕</button>
         </div>
       `).join('');
     }
@@ -1992,7 +2001,7 @@
       }
       if (label) {
         if (busy) {
-          label.textContent = 'печатает...';
+          label.textContent = 'выполняю...';
         } else {
           label.textContent = state.isAdminMode
             ? 'Режим архитектора (//admin)'
@@ -2011,6 +2020,124 @@
           stream.scrollTop = stream.scrollHeight;
         });
       }
+    }
+
+    // =========================================================================
+    // DIRECT APP ACTION EXECUTOR (WHEN BOT EXECUTES ACTIONS IN THE APP)
+    // =========================================================================
+    function executeAppActionsFromAI(actionsObj) {
+      if (!actionsObj || typeof actionsObj !== 'object') return null;
+      const receipt = {
+        addedMeals: [],
+        removedMeals: [],
+        updatedGoals: null,
+        appliedWorkoutsCount: 0,
+        updatedNote: false,
+        dateKey: state.activeDateKey
+      };
+
+      // 1. Direct Meal Additions into KBJU Diary
+      if (Array.isArray(actionsObj.addMeals) && actionsObj.addMeals.length > 0) {
+        const targetDate = actionsObj.targetDate || state.activeDateKey;
+        receipt.dateKey = targetDate;
+        for (const m of actionsObj.addMeals) {
+          if (!m || !m.name) continue;
+          const entry = {
+            id: 'meal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            time: getTimeHHMM(),
+            name: String(m.name),
+            kcal: Math.round(Number(m.kcal) || 0),
+            protein: Math.round((Number(m.protein) || 0) * 10) / 10,
+            fats: Math.round((Number(m.fats) || 0) * 10) / 10,
+            carbs: Math.round((Number(m.carbs) || 0) * 10) / 10
+          };
+          if (!state.nutritionByDate[targetDate]) state.nutritionByDate[targetDate] = [];
+          state.nutritionByDate[targetDate].push(entry);
+          receipt.addedMeals.push(entry);
+        }
+        if (receipt.addedMeals.length > 0) {
+          saveNutrition();
+          renderNutritionView();
+        }
+      }
+
+      // 2. Direct Meal Removal by ID or Name
+      if (Array.isArray(actionsObj.removeMealIds) && actionsObj.removeMealIds.length > 0) {
+        const list = state.nutritionByDate[state.activeDateKey] || [];
+        for (const idOrName of actionsObj.removeMealIds) {
+          const needle = String(idOrName || '').toLowerCase();
+          const idx = list.findIndex(x => x.id === idOrName || x.name.toLowerCase().includes(needle));
+          if (idx !== -1) {
+            receipt.removedMeals.push(list[idx]);
+            list.splice(idx, 1);
+          }
+        }
+        if (receipt.removedMeals.length > 0) {
+          saveNutrition();
+          renderNutritionView();
+        }
+      }
+
+      // 3. Update Daily KBJU Goals
+      if (actionsObj.setGoals && typeof actionsObj.setGoals === 'object') {
+        const g = actionsObj.setGoals;
+        if (typeof g.kcal === 'number' && g.kcal > 0) state.goals.kcal = Math.round(g.kcal);
+        if (typeof g.protein === 'number' && g.protein > 0) state.goals.protein = Math.round(g.protein);
+        if (typeof g.fats === 'number' && g.fats > 0) state.goals.fats = Math.round(g.fats);
+        if (typeof g.carbs === 'number' && g.carbs > 0) state.goals.carbs = Math.round(g.carbs);
+        saveGoals();
+        renderNutritionView();
+        receipt.updatedGoals = { ...state.goals };
+      }
+
+      // 4. Direct Workout Program Save
+      if (actionsObj.applyWorkouts && Array.isArray(actionsObj.applyWorkouts.days) && actionsObj.applyWorkouts.days.length > 0) {
+        state.workouts = normalizeWorkoutDays(actionsObj.applyWorkouts.days);
+        state.activeWorkoutDayId = state.workouts[0]?.id || null;
+        saveWorkouts();
+        renderWorkoutsView();
+        receipt.appliedWorkoutsCount = state.workouts.length;
+      }
+
+      // 5. Direct Daily Note / Biometrics Update
+      if (actionsObj.updateNote && typeof actionsObj.updateNote === 'object') {
+        const n = actionsObj.updateNote;
+        const dk = state.activeDateKey;
+        const existing = state.notesByDate[dk] || { weight: '', sleep: '', mood: '', text: '' };
+        if (n.weight !== undefined && n.weight !== null && String(n.weight).trim() !== '') existing.weight = String(n.weight);
+        if (n.sleep !== undefined && n.sleep !== null && String(n.sleep).trim() !== '') existing.sleep = String(n.sleep);
+        if (n.mood) existing.mood = String(n.mood);
+        if (n.text) existing.text = existing.text ? `${existing.text}\n${n.text}` : String(n.text);
+        state.notesByDate[dk] = existing;
+        saveNotes();
+        renderNutritionView();
+        receipt.updatedNote = true;
+      }
+
+      const hasAnyAction =
+        receipt.addedMeals.length > 0 ||
+        receipt.removedMeals.length > 0 ||
+        receipt.updatedGoals !== null ||
+        receipt.appliedWorkoutsCount > 0 ||
+        receipt.updatedNote;
+
+      return hasAnyAction ? receipt : null;
+    }
+
+    function undoReceiptMeals(msgId) {
+      const msg = state.messages.find(m => m.id === msgId);
+      if (!msg || !msg.executedReceipt || !Array.isArray(msg.executedReceipt.addedMeals)) return;
+      const dk = msg.executedReceipt.dateKey || state.activeDateKey;
+      const idsToRemove = new Set(msg.executedReceipt.addedMeals.map(m => m.id));
+      if (Array.isArray(state.nutritionByDate[dk])) {
+        state.nutritionByDate[dk] = state.nutritionByDate[dk].filter(m => !idsToRemove.has(m.id));
+        saveNutrition();
+        renderNutritionView();
+      }
+      msg.executedReceipt.undone = true;
+      saveChat();
+      renderChatStream();
+      showMonoToast('Запись отменена и удалена из сводки');
     }
 
     function renderChatStream() {
@@ -2047,7 +2174,76 @@
         // Bot message
         const hasWorkout = msg.workoutPayload && Array.isArray(msg.workoutPayload.days) && msg.workoutPayload.days.length > 0;
         const hasFood = msg.foodPayload && typeof msg.foodPayload.kcal === 'number' && msg.foodPayload.kcal > 0;
+        const receipt = msg.executedReceipt || null;
         const canSaveNote = msg.id !== 'msg_welcome_0' && !msg.missingKey && !msg.canRetry;
+
+        let receiptHTML = '';
+        if (receipt) {
+          if (receipt.addedMeals && receipt.addedMeals.length > 0) {
+            const sumKcal = receipt.addedMeals.reduce((s, x) => s + x.kcal, 0);
+            const sumP = Math.round(receipt.addedMeals.reduce((s, x) => s + x.protein, 0));
+            const sumF = Math.round(receipt.addedMeals.reduce((s, x) => s + x.fats, 0));
+            const sumC = Math.round(receipt.addedMeals.reduce((s, x) => s + x.carbs, 0));
+
+            receiptHTML += `
+              <div class="ai-receipt-box space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono-num text-[10px] font-bold uppercase tracking-wider text-[#09090B]">
+                    ${receipt.undone ? '✕ ЗАПИСЬ ОТМЕНЕНА' : `✓ ЗАПИСАНО В КБЖУ (${formatHumanDate(receipt.dateKey).toUpperCase()})`}
+                  </span>
+                  ${!receipt.undone ? `
+                    <button type="button" onclick="undoReceiptMeals('${msg.id}')" class="text-[10px] font-bold text-[#71717A] underline">
+                      Отменить
+                    </button>
+                  ` : ''}
+                </div>
+                ${!receipt.undone ? `
+                  <div class="space-y-1">
+                    ${receipt.addedMeals.map(m => `
+                      <div class="flex items-center justify-between gap-2 text-[11px]">
+                        <span class="font-semibold text-[#09090B] truncate">• ${escapeHTML(m.name)}</span>
+                        <span class="font-mono-num text-[#71717A] shrink-0">${m.kcal} ккал</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                  <div class="pt-1.5 border-t border-[#E4E4E7] flex items-center justify-between gap-2">
+                    <span class="font-mono-num text-[11px] font-bold text-[#09090B]">+${sumKcal} ккал (Б:${sumP} Ж:${sumF} У:${sumC})</span>
+                    <button type="button" onclick="switchAppTab('nutrition')" class="px-2.5 py-1 rounded-lg bg-[#09090B] text-white font-mono-num text-[10px] font-bold">
+                      Сводка →
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }
+
+          if (receipt.updatedGoals) {
+            receiptHTML += `
+              <div class="ai-receipt-box flex items-center justify-between gap-2">
+                <span class="font-mono-num text-[10px] font-bold text-[#09090B]">✓ НОВАЯ ЦЕЛЬ: ${receipt.updatedGoals.kcal} ККАЛ</span>
+                <button type="button" onclick="switchAppTab('nutrition')" class="px-2 py-0.5 rounded bg-[#09090B] text-white font-mono-num text-[10px] font-bold">Открыть</button>
+              </div>
+            `;
+          }
+
+          if (receipt.appliedWorkoutsCount > 0) {
+            receiptHTML += `
+              <div class="ai-receipt-box flex items-center justify-between gap-2">
+                <span class="font-mono-num text-[10px] font-bold text-[#09090B]">✓ ПРОГРАММА ОБНОВЛЕНА (${receipt.appliedWorkoutsCount} ДН.)</span>
+                <button type="button" onclick="switchAppTab('workouts')" class="px-2 py-0.5 rounded bg-[#09090B] text-white font-mono-num text-[10px] font-bold">Тренировки →</button>
+              </div>
+            `;
+          }
+
+          if (receipt.updatedNote) {
+            receiptHTML += `
+              <div class="ai-receipt-box flex items-center justify-between gap-2">
+                <span class="font-mono-num text-[10px] font-bold text-[#09090B]">✓ ЗАМЕТКИ ДНЯ ОБНОВЛЕНЫ</span>
+                <button type="button" onclick="switchAppTab('nutrition'); switchNutriSubTab('notes');" class="px-2 py-0.5 rounded bg-[#09090B] text-white font-mono-num text-[10px] font-bold">Открыть</button>
+              </div>
+            `;
+          }
+        }
 
         return `
           <div class="flex justify-start">
@@ -2060,6 +2256,8 @@
               <div class="text-[13.5px] leading-relaxed text-[#09090B] break-words">
                 ${formatRichText(msg.text)}
               </div>
+
+              ${receiptHTML}
 
               ${msg.missingKey ? `
                 <button type="button" onclick="openSettingsModal()" class="btn-ai-ticket">
@@ -2103,7 +2301,7 @@
 
               ${canSaveNote ? `
                 <div class="pt-1 flex justify-end">
-                  <button type="button" onclick="saveMessageToDailyNote('${msg.id}')" class="text-[10px] font-bold text-[#71717A] hover:text-[#09090B] transition-colors">
+                  <button type="button" onclick="saveMessageToDailyNote('${msg.id}')" class="text-[10px] font-bold text-[#71717A]">
                     📝 В заметки дня
                   </button>
                 </div>
@@ -2262,13 +2460,28 @@
       renderChatStream();
 
       try {
-        // Build conversation context (last 10 messages)
+        // Include previous message's images if user writes a short follow-up like "добавь это" or "ты не добавил"
+        const prevUserMsg = [...state.messages.slice(0, -1)].reverse().find(m => m.role === 'user');
+        const carryOverImages =
+          attachments.length === 0 &&
+          prevUserMsg &&
+          Array.isArray(prevUserMsg.attachments)
+            ? prevUserMsg.attachments.filter(a => a.kind === 'image' && (a.base64 || (a.previewUrl && a.previewUrl.includes(','))))
+            : [];
+
         const historyText = state.messages
-          .slice(-10)
-          .map(m => `${m.role === 'user' ? 'Пользователь' : 'Ассистент'}: ${m.text || '[вложение]'}`)
+          .slice(-12)
+          .map(m => {
+            const extra = m.executedReceipt && m.executedReceipt.addedMeals?.length
+              ? ` [Система: записано в КБЖУ ${m.executedReceipt.addedMeals.map(x => `${x.name} (${x.kcal} ккал)`).join(', ')}]`
+              : '';
+            return `${m.role === 'user' ? 'Пользователь' : 'Ассистент'}: ${m.text || '[вложение]'}${extra}`;
+          })
           .join('\n');
 
         const parts = [];
+
+        // Attach current turn files/images
         for (const att of attachments) {
           if (att.kind === 'image' && att.base64) {
             parts.push({
@@ -2293,7 +2506,22 @@
           }
         }
 
-        const hasImages = attachments.some(a => a.kind === 'image');
+        // Attach carry-over images from previous turn if user references them without re-uploading
+        if (carryOverImages.length > 0 && /добав|запиш|сводк|дневник|фото|это|не добавил/i.test(effectiveText)) {
+          for (const att of carryOverImages) {
+            const b64 = att.base64 || att.previewUrl.split(',')[1];
+            if (b64) {
+              parts.push({
+                inlineData: {
+                  mimeType: att.mimeType || 'image/jpeg',
+                  data: b64
+                }
+              });
+            }
+          }
+        }
+
+        const hasImages = attachments.some(a => a.kind === 'image') || carryOverImages.length > 0;
 
         if (state.isAdminMode) {
           const adminPrompt = [
@@ -2418,17 +2646,26 @@
             time: getTimeHHMM()
           });
         } else {
-          // Standard AI Coach & Nutritionist mode
+          // ===================================================================
+          // FULL APP-AWARE SYSTEM PROMPT WITH DIRECT EXECUTION ENGINE
+          // ===================================================================
           const sysPrompt = [
-            'Ты — элитный персональный тренер по силовым тренировкам и спортивный нутрициолог в приложении MONOLITH // AI.',
-            'Определяй намерение пользователя естественно по контексту переписки, тексту или прикрепленным фото/файлам.',
-            'ВАЖНОЕ ПРАВИЛО ПО ТРЕНИРОВКАМ:',
-            'Если пользователь просит составить программу тренировок, но ЕЩЕ НЕ уточнил ключевые параметры (какую цель преследует, какие мышечные группы в приоритете, сколько дней в неделю и в какие дни готов заниматься, где тренируется — зал или дом, есть ли травмы/ограничения), НЕ придумывай программу наугад!',
-            'Вместо этого сначала задай 3–4 коротких, четких вопроса списком (что именно хочет тренировать, когда и сколько раз в неделю, доступный инвентарь/зал, ограничения), и оставь workoutPayload пустым (null).',
-            'Когда пользователь уже ответил на вопросы или сам сразу указал детали (например, "составь сплит на 3 дня в зале с акцентом на грудь"), составь продуманную программу и заполни workoutPayload.',
-            'ВАЖНОЕ ПРАВИЛО ПО ФОТО ЕДЫ И КБЖУ:',
-            'Если прикреплено одно или несколько фото блюд, напитков, упаковок или этикеток (например, протеиновый смузи, тарелка с едой и т.д.): внимательно рассмотри КАЖДОЕ фото, считай цифры с этикеток (белок, калории, объем бутылки) и оцени порции на тарелках, разбей все позиции в граммах в reply, а в foodPayload запиши СУММАРНОЕ КБЖУ всех блюд/продуктов со всех прикрепленных фото и перечисли их в name.',
-            'Отвечай строго валидным JSON по схеме: { "reply": "текст ответа с **жирным** выделением и списками", "workoutPayload": null или { "days": [...] }, "foodPayload": null или { "name": "...", "kcal": 0, "protein": 0, "fats": 0, "carbs": 0 } }.'
+            'Ты — встроенный ИИ-ассистент, персональный тренер и нутрициолог внутри мобильного веб-приложения MONOLITH // AI.',
+            'АРХИТЕКТУРА ПРИЛОЖЕНИЯ, В КОТОРОМ ТЫ РАБОТАЕШЬ:',
+            '1. Вкладка «ЧАТ С ИИ» — этот диалог с пользователем.',
+            '2. Вкладка «ТРЕНИРОВКИ» — интерактивный трекер тренировочных дней, упражнений, подходов, повторений, рабочих весов и таймера отдыха.',
+            '3. Вкладка «КБЖУ» — сводка питания на выбранную дату (Энергия за день: ккал, Белки, Жиры, Углеводы, список «Съедено за день», ИИ-советник, Справочник продуктов и «Заметки дня» с весом утром и сном).',
+            '',
+            'КРИТИЧЕСКИ ВАЖНОЕ ПРАВИЛО ВЫПОЛНЕНИЯ ДЕЙСТВИЙ (НИКОГДА НЕ ОБМАНЫВАЙ ПОЛЬЗОВАТЕЛЯ):',
+            '- Приложение изменяет данные в интерфейсе ТОЛЬКО через поля JSON-ответа `actions`!',
+            '- Если пользователь просит добавить еду/напиток в дневник/сводку (например: «добавь это», «запиши в КБЖУ», «добавь в сводку», «я съел...», «ты не добавил» и т.д.), ТЫ ОБЯЗАН заполнить массив `actions.addMeals` конкретными позициями (`name`, `kcal`, `protein`, `fats`, `carbs`)! Приложение автоматически запишет их в сводку «КБЖУ» и покажет пользователю чек подтверждения.',
+            '- НИКОГДА не пиши в тексте «Я добавил в сводку/дневник», если `actions.addMeals` пустой!',
+            '- Если пользователь просто прислал фото еды или спросил «сколько тут калорий?» БЕЗ просьбы добавить, посчитай КБЖУ в `reply` и заполни `foodPayload` (тогда под сообщением появится кнопка «+ Записать в КБЖУ дня»).',
+            '- Если прикреплено несколько фото (например, тарелка с едой И бутылка протеинового смузи), внимательно изучи КАЖДОЕ фото, считай все цифры с этикеток и оцени вес блюд, и либо добавь каждую позицию отдельным элементом в `actions.addMeals` (если просили добавить), либо укажи сумму в `foodPayload`.',
+            '- Если пользователь просит обновить цель КБЖУ — заполни `actions.setGoals`.',
+            '- Если пользователь просит записать утренний вес, сон или заметку — заполни `actions.updateNote`.',
+            '- Если пользователь просит составить программу тренировок, но еще не назвал цель, приоритетные мышцы, график (сколько раз в неделю) и место (зал/дом) — сначала задай 3–4 коротких вопроса и НЕ придумывай программу наугад.',
+            '- Когда программа тренировок готова и пользователь согласовал её — передай её в `workoutPayload` (или в `actions.applyWorkouts`, если пользователь прямо сказал «запиши в тренировки»).'
           ].join('\n');
 
           const todayEntries = state.nutritionByDate[state.activeDateKey] || [];
@@ -2439,17 +2676,25 @@
             carbs: acc.carbs + (Number(it.carbs) || 0)
           }), { kcal: 0, protein: 0, fats: 0, carbs: 0 });
 
-          const contextBlock = [
-            `Текущие цели КБЖУ: ${state.goals.kcal} ккал (Б:${state.goals.protein}г, Ж:${state.goals.fats}г, У:${state.goals.carbs}г).`,
-            `Съедено сегодня (${state.activeDateKey}): ${Math.round(eaten.kcal)} ккал (Б:${Math.round(eaten.protein)}г, Ж:${Math.round(eaten.fats)}г, У:${Math.round(eaten.carbs)}г).`,
+          const todayNote = state.notesByDate[state.activeDateKey] || {};
+
+          const liveAppStateSnapshot = [
+            `=== АКТУАЛЬНОЕ СОСТОЯНИЕ ПРИЛОЖЕНИЯ (${state.activeDateKey}) ===`,
+            `Цель КБЖУ: ${state.goals.kcal} ккал (Белки: ${state.goals.protein}г, Жиры: ${state.goals.fats}г, Углеводы: ${state.goals.carbs}г).`,
+            `Фактически записано в сводке КБЖУ за ${state.activeDateKey}: ${Math.round(eaten.kcal)} ккал (Б: ${Math.round(eaten.protein)}г, Ж: ${Math.round(eaten.fats)}г, У: ${Math.round(eaten.carbs)}г).`,
+            `Осталось до нормы: ${Math.max(0, Math.round(state.goals.kcal - eaten.kcal))} ккал (Б: ${Math.max(0, Math.round(state.goals.protein - eaten.protein))}г, Ж: ${Math.max(0, Math.round(state.goals.fats - eaten.fats))}г, У: ${Math.max(0, Math.round(state.goals.carbs - eaten.carbs))}г).`,
+            todayEntries.length > 0
+              ? `Список записей в дневнике за сегодня: ${JSON.stringify(todayEntries.map(x => ({ id: x.id, name: x.name, kcal: x.kcal, protein: x.protein, fats: x.fats, carbs: x.carbs })))}`
+              : 'Список записей в дневнике за сегодня: пусто (0 записей).',
+            `Заметки за сегодня: вес=${todayNote.weight || 'не указан'}, сон=${todayNote.sleep || 'не указан'}, состояние=${todayNote.mood || 'не указано'}.`,
             state.workouts.length > 0
-              ? `Текущая программа тренировок: ${JSON.stringify(state.workouts)}`
-              : 'Текущая программа тренировок: пока не задана.',
-            `История переписки:\n${historyText}`,
-            effectiveText ? `Новое сообщение пользователя: ${effectiveText}` : 'Пользователь прикрепил вложение без текста — проанализируй его.'
+              ? `Текущая программа тренировок во вкладке «Тренировки»: ${JSON.stringify(state.workouts)}`
+              : 'Вкладка «Тренировки»: программа пока пуста.',
+            `=== ИСТОРИЯ ЧАТА ===\n${historyText}`,
+            effectiveText ? `=== НОВОЕ СООБЩЕНИЕ ПОЛЬЗОВАТЕЛЯ ===\n${effectiveText}` : '=== ПОЛЬЗОВАТЕЛЬ ОТПРАВИЛ ВЛОЖЕНИЯ БЕЗ ТЕКСТА ==='
           ].join('\n');
 
-          parts.push({ text: contextBlock });
+          parts.push({ text: liveAppStateSnapshot });
 
           const rawJson = await callGeminiAPI({
             parts,
@@ -2458,6 +2703,82 @@
               type: 'OBJECT',
               properties: {
                 reply: { type: 'STRING' },
+                actions: {
+                  type: 'OBJECT',
+                  nullable: true,
+                  properties: {
+                    addMeals: {
+                      type: 'ARRAY',
+                      nullable: true,
+                      items: {
+                        type: 'OBJECT',
+                        properties: {
+                          name: { type: 'STRING' },
+                          kcal: { type: 'NUMBER' },
+                          protein: { type: 'NUMBER' },
+                          fats: { type: 'NUMBER' },
+                          carbs: { type: 'NUMBER' }
+                        },
+                        required: ['name', 'kcal', 'protein', 'fats', 'carbs']
+                      }
+                    },
+                    removeMealIds: {
+                      type: 'ARRAY',
+                      nullable: true,
+                      items: { type: 'STRING' }
+                    },
+                    setGoals: {
+                      type: 'OBJECT',
+                      nullable: true,
+                      properties: {
+                        kcal: { type: 'NUMBER' },
+                        protein: { type: 'NUMBER' },
+                        fats: { type: 'NUMBER' },
+                        carbs: { type: 'NUMBER' }
+                      }
+                    },
+                    applyWorkouts: {
+                      type: 'OBJECT',
+                      nullable: true,
+                      properties: {
+                        days: {
+                          type: 'ARRAY',
+                          items: {
+                            type: 'OBJECT',
+                            properties: {
+                              title: { type: 'STRING' },
+                              exercises: {
+                                type: 'ARRAY',
+                                items: {
+                                  type: 'OBJECT',
+                                  properties: {
+                                    name: { type: 'STRING' },
+                                    sets: { type: 'STRING' },
+                                    reps: { type: 'STRING' },
+                                    weight: { type: 'NUMBER' },
+                                    notes: { type: 'STRING' }
+                                  },
+                                  required: ['name', 'sets', 'reps', 'weight']
+                                }
+                              }
+                            },
+                            required: ['title', 'exercises']
+                          }
+                        }
+                      }
+                    },
+                    updateNote: {
+                      type: 'OBJECT',
+                      nullable: true,
+                      properties: {
+                        weight: { type: 'STRING' },
+                        sleep: { type: 'STRING' },
+                        mood: { type: 'STRING' },
+                        text: { type: 'STRING' }
+                      }
+                    }
+                  }
+                },
                 workoutPayload: {
                   type: 'OBJECT',
                   nullable: true,
@@ -2507,14 +2828,35 @@
           });
 
           const parsed = JSON.parse(rawJson);
+
+          // Safeguard: if user explicitly said "добавь/запиши" and model populated foodPayload instead of actions.addMeals, auto-promote it!
+          if (
+            (!parsed.actions || !Array.isArray(parsed.actions.addMeals) || parsed.actions.addMeals.length === 0) &&
+            parsed.foodPayload &&
+            parsed.foodPayload.kcal > 0 &&
+            /добав|запиш|в сводк|в дневник|не добавил/i.test(effectiveText)
+          ) {
+            parsed.actions = parsed.actions || {};
+            parsed.actions.addMeals = [parsed.foodPayload];
+            parsed.foodPayload = null;
+          }
+
+          const executedReceipt = executeAppActionsFromAI(parsed.actions);
+
           state.messages.push({
             id: 'msg_b_' + Date.now(),
             role: 'bot',
             text: parsed.reply || 'Готово.',
             time: getTimeHHMM(),
-            workoutPayload: parsed.workoutPayload || null,
-            foodPayload: parsed.foodPayload || null
+            executedReceipt,
+            workoutPayload: executedReceipt?.appliedWorkoutsCount ? null : (parsed.workoutPayload || null),
+            foodPayload: executedReceipt?.addedMeals?.length ? null : (parsed.foodPayload || null)
           });
+
+          if (executedReceipt?.addedMeals?.length > 0) {
+            const totalAdded = executedReceipt.addedMeals.reduce((s, x) => s + x.kcal, 0);
+            showMonoToast(`✓ Записано в сводку КБЖУ: +${totalAdded} ккал`);
+          }
         }
       } catch (err) {
         const isMissingKey = err && err.message === 'NO_API_KEY';
@@ -2554,7 +2896,6 @@
 
       if (!userMsg) return;
 
-      // Remove the failed error bubble and the previous un-answered user bubble so it resends cleanly
       state.messages = state.messages.filter(m => m.id !== errMsgId && m.id !== userMsg.id);
 
       const input = document.getElementById('chatComposerInput');
@@ -2976,7 +3317,7 @@
                 </div>
               </button>
 
-              <button type="button" onclick="removeExercise('${ex.id}')" aria-label="Удалить упражнение" class="text-[11px] font-bold text-[#A1A1AA] hover:text-[#09090B] px-1.5 py-0.5">
+              <button type="button" onclick="removeExercise('${ex.id}')" aria-label="Удалить упражнение" class="text-[11px] font-bold text-[#A1A1AA] px-1.5 py-0.5">
                 ✕
               </button>
             </div>
@@ -3038,7 +3379,7 @@
         ...entry
       });
       saveNutrition();
-      if (state.activeTab === 'nutrition') renderNutritionView();
+      renderNutritionView();
     }
 
     function removeLoggedMeal(mealId) {
@@ -3473,7 +3814,7 @@
             const n = state.notesByDate[d] || {};
             const t = getDayTotals(d);
             return `
-              <button type="button" onclick="selectHistoryNoteDate('${d}')" class="w-full text-left rounded-xl bg-[#F5F5F7] hover:border-[#09090B] border border-[#E4E4E7] p-2.5 flex items-center justify-between gap-2">
+              <button type="button" onclick="selectHistoryNoteDate('${d}')" class="w-full text-left rounded-xl bg-[#F5F5F7] border border-[#E4E4E7] p-2.5 flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-[#09090B]">${formatHumanDate(d)} <span class="font-mono-num text-[10px] font-normal text-[#71717A]">(${d})</span></div>
                   <div class="text-[11px] text-[#71717A] truncate mt-0.5">
@@ -3579,7 +3920,7 @@
                     <strong class="text-[#09090B]">${Math.round(m.kcal)} ккал</strong> • Б:${m.protein}г Ж:${m.fats}г У:${m.carbs}г
                   </div>
                 </div>
-                <button type="button" onclick="removeLoggedMeal('${m.id}')" aria-label="Удалить" class="text-xs font-bold text-[#A1A1AA] hover:text-[#09090B] px-2 py-1">✕</button>
+                <button type="button" onclick="removeLoggedMeal('${m.id}')" aria-label="Удалить" class="text-xs font-bold text-[#A1A1AA] px-2 py-1">✕</button>
               </div>
             `
             )
@@ -3913,6 +4254,7 @@
       removeQueuedAttachment,
       submitChatMessage,
       retryFailedChatMessage,
+      undoReceiptMeals,
       applyWorkoutPayloadFromMessage,
       applyFoodPayloadFromMessage,
       saveMessageToDailyNote,
