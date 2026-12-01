@@ -1094,7 +1094,7 @@
     // =========================================================================
     // 1. VERSIONING, STORAGE KEYS & DEFAULT CONFIGURATIONS
     // =========================================================================
-    const APP_BUILD_VERSION = '2026.12.01.4';
+    const APP_BUILD_VERSION = '2026.12.01.5';
 
     function forceRefreshAppFromServer() {
       if (typeof showMonoToast === 'function') {
@@ -1703,9 +1703,9 @@
     function buildGeminiModelsList() {
       const mode = localStorage.getItem(STORE.MODEL_MODE) || 'pro_vision';
       if (mode === 'flash_fast') {
-        return ['gemini-3-flash-preview', 'gemini-2.5-flash'];
+        return ['gemini-3.8-flash', 'gemini-3.5-flash'];
       }
-      return ['gemini-2.5-pro', 'gemini-3-flash-preview', 'gemini-2.5-flash'];
+      return ['gemini-3.8-flash', 'gemini-3.1-pro-preview', 'gemini-3.5-flash'];
     }
 
     async function callGeminiAPI({ parts, systemInstruction, responseSchema = null, timeoutMs = 40000 }) {
@@ -1765,10 +1765,16 @@
             clearTimeout(timer);
             lastError = err;
 
-            const msg = String(err?.message || '').toLowerCase();
+            const rawMsg = String(err?.message || '');
+            const msg = rawMsg.toLowerCase();
             if (msg.includes('api key not valid') || msg.includes('api_key_invalid') || (err.status === 400 && msg.includes('key'))) {
               const keyErr = new Error('NO_API_KEY');
               throw keyErr;
+            }
+
+            const suggestedMatch = rawMsg.match(/use models\/([a-zA-Z0-9._-]+)/i);
+            if (suggestedMatch && suggestedMatch[1] && !models.includes(suggestedMatch[1])) {
+              models.splice(mIdx + 1, 0, suggestedMatch[1]);
             }
 
             if (err.status === 429 || err.status === 503) {
