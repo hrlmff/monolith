@@ -74,12 +74,20 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Гарантированное скрытие неактивных вкладок и модалок независимо от загрузки CDN */
+    /* Instant touch response & reliable click firing on iOS Safari / PWA */
+    button, a, label, input, select, textarea, [onclick] {
+      touch-action: manipulation;
+    }
+    button, a, label[for], [onclick] {
+      cursor: pointer;
+    }
+
+    /* Guaranteed visibility toggle regardless of CDN load timing */
     .hidden {
       display: none !important;
     }
 
-    /* Hide Netlify Drop floating badge so it never covers bottom navigation */
+    /* Hide Netlify Drop floating badge so it never overlaps bottom navigation */
     a[href*="netlify.com"],
     [id*="netlify" i],
     [class*="netlify" i],
@@ -91,11 +99,6 @@
     }
 
     /* iOS Safe Area insets for Dynamic Island & Home Indicator (iPhone 17 Pro) */
-    .safe-header {
-      padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
-    }
-    .safe-chat-pb {
-    /* iOS Safe Area insets for Dynamic Island & Home Indicator */
     .safe-header {
       padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
     }
@@ -125,10 +128,10 @@
     }
 
     /* =====================================================================
-       REDESIGNED TACTILE MONOCHROME BUTTON SYSTEM + LIVE ADMIN OVERRIDES
+       TACTILE MONOCHROME BUTTON SYSTEM + LIVE ADMIN OVERRIDES
        ===================================================================== */
 
-    /* 1. Primary CTA Button: Solid Obsidian Black + 3D bottom edge + press */
+    /* 1. Primary CTA Button */
     .btn-mono-primary {
       background-color: var(--accent);
       color: var(--accent-fg);
@@ -151,7 +154,7 @@
       pointer-events: none;
     }
 
-    /* 2. Secondary Outline Button: Pure White + 1.5px Obsidian Border + Color Inversion */
+    /* 2. Secondary Outline Button */
     .btn-mono-outline {
       background-color: var(--bg-card);
       color: var(--text-main);
@@ -208,6 +211,7 @@
     /* Live Custom Theme Mapping when modified via //admin */
     [data-custom-theme="true"] #appShell,
     [data-custom-theme="true"] header,
+    [data-custom-theme="true"] footer,
     [data-custom-theme="true"] #view-workouts,
     [data-custom-theme="true"] #view-nutrition,
     [data-custom-theme="true"] form,
@@ -317,13 +321,6 @@
       transform: translateY(2px);
       box-shadow: 0 0 0 var(--accent);
     }
-    .btn-ai-ticket:hover {
-      background-color: #F5F5F7;
-    }
-    .btn-ai-ticket:active {
-      transform: translateY(2px);
-      box-shadow: 0 0 0 #09090B;
-    }
 
     /* Custom Range Slider in Pure Monochrome */
     input[type="range"].mono-slider {
@@ -395,10 +392,9 @@
     <!-- ===================================================================
          STICKY PURE-WHITE HEADER (CRISP, NO BLUR)
          =================================================================== -->
-    <header class="safe-header shrink-0 z-30 bg-white border-b border-[#E4E4E7] px-4 pb-3 flex items-center justify-between select-none">
+    <header class="safe-header shrink-0 z-30 bg-white border-b border-[#E4E4E7] px-4 pb-3 flex items-center justify-between">
       <div class="flex items-center gap-3 min-w-0">
-        <!-- Geometric Obsidian Brand Mark -->
-        <div class="w-9 h-9 rounded-xl bg-[#09090B] text-white flex items-center justify-center shrink-0 shadow-xs">
+        <div class="w-9 h-9 rounded-xl bg-[#09090B] text-white flex items-center justify-center shrink-0">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 17V7l4.5 6L13 7v10" />
             <circle cx="19" cy="12" r="2.2" fill="currentColor" />
@@ -423,8 +419,8 @@
 
       <!-- Header Right Actions -->
       <div class="flex items-center gap-2">
-        <button onclick="openSettingsModal()" aria-label="Настройки" title="Настройки, цели КБЖУ и API ключ" class="btn-mono-subtle w-9 h-9 flex items-center justify-center text-[#09090B]">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" onclick="openSettingsModal()" aria-label="Настройки" title="Настройки, цели КБЖУ и API ключ" class="btn-mono-subtle w-9 h-9 flex items-center justify-center text-[#09090B]">
+          <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3" />
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
           </svg>
@@ -443,13 +439,16 @@
       </button>
     </div>
 
+    <!-- Custom Admin Widget Slot -->
+    <div id="adminCustomWidgetSlot" class="hidden shrink-0"></div>
+
     <!-- ===================================================================
          TAB 1: ЧАТ С ИИ (MULTIMODAL AI COACH)
          =================================================================== -->
     <section id="view-chat" class="app-view flex-1 flex flex-col min-h-0 relative mono-dot-canvas">
 
       <!-- Drag & Drop Overlay -->
-      <div id="chatDropZone" class="hidden absolute inset-0 z-40 bg-white/95 backdrop-blur-xs border-2 border-dashed border-[#09090B] m-3 rounded-3xl flex flex-col items-center justify-center p-6 text-center pointer-events-none">
+      <div id="chatDropZone" class="hidden absolute inset-0 z-40 bg-white/95 border-2 border-dashed border-[#09090B] m-3 rounded-3xl flex flex-col items-center justify-center p-6 text-center pointer-events-none">
         <div class="w-14 h-14 rounded-2xl bg-[#09090B] text-white flex items-center justify-center mb-3">
           <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -468,28 +467,28 @@
 
       <!-- Attachment Menu Popup (+) -->
       <div id="attachPopup" class="hidden mx-3 mb-2 rounded-2xl bg-white border-[1.5px] border-[#09090B] shadow-[0_12px_32px_rgba(9,9,11,0.14)] p-2.5 z-30 grid grid-cols-2 gap-2">
-        <button type="button" onclick="document.getElementById('inputPhotoUpload').click()" class="btn-mono-subtle p-3 flex items-center gap-2.5 text-left">
-          <div class="w-9 h-9 rounded-xl bg-[#09090B] text-white flex items-center justify-center shrink-0">
+        <button type="button" onclick="triggerFileInput('inputPhotoUpload')" class="btn-mono-subtle p-3 flex items-center gap-2.5 text-left">
+          <div class="w-9 h-9 rounded-xl bg-[#09090B] text-white flex items-center justify-center shrink-0 pointer-events-none">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <rect x="3" y="3" width="18" height="18" rx="3" />
               <circle cx="8.5" cy="8.5" r="1.5" />
               <polyline points="21 15 16 10 5 21" />
             </svg>
           </div>
-          <div class="min-w-0">
+          <div class="min-w-0 pointer-events-none">
             <div class="text-xs font-bold text-[#09090B] truncate">Фото / Камера</div>
             <div class="text-[10px] text-[#71717A] truncate">Еда, форма, зал</div>
           </div>
         </button>
 
-        <button type="button" onclick="document.getElementById('inputDocUpload').click()" class="btn-mono-subtle p-3 flex items-center gap-2.5 text-left">
-          <div class="w-9 h-9 rounded-xl bg-[#09090B] text-white flex items-center justify-center shrink-0">
+        <button type="button" onclick="triggerFileInput('inputDocUpload')" class="btn-mono-subtle p-3 flex items-center gap-2.5 text-left">
+          <div class="w-9 h-9 rounded-xl bg-[#09090B] text-white flex items-center justify-center shrink-0 pointer-events-none">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <polyline points="14 2 14 8 20 8" />
             </svg>
           </div>
-          <div class="min-w-0">
+          <div class="min-w-0 pointer-events-none">
             <div class="text-xs font-bold text-[#09090B] truncate">Документ</div>
             <div class="text-[10px] text-[#71717A] truncate">TXT, CSV, JSON, PDF</div>
           </div>
@@ -507,22 +506,19 @@
 
       <!-- Monochrome Chat Composer -->
       <form id="chatComposerForm" onsubmit="submitChatMessage(event)" class="shrink-0 bg-white border-t border-[#E4E4E7] px-3 py-2.5 flex items-end gap-2 transition-all">
-        <!-- Square-rounded White Attachment Button with 1.5px Black Border -->
         <button type="button" onclick="toggleAttachPopup()" aria-label="Прикрепить фото или документ" title="Прикрепить фото или файл" class="w-10 h-10 rounded-xl bg-white border-[1.5px] border-[#09090B] text-[#09090B] hover:bg-[#09090B] hover:text-white active:scale-95 transition-all flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19" />
             <line x1="5" y1="12" x2="19" y2="12" />
           </svg>
         </button>
 
-        <!-- Input Field -->
         <div class="flex-1 bg-[#F5F5F7] border border-[#E4E4E7] focus-within:border-[#09090B] focus-within:bg-white rounded-xl px-3 py-1.5 flex items-end gap-1.5 min-h-[40px] transition-colors">
           <textarea id="chatComposerInput" rows="1" placeholder="Напиши тренеру или прикрепи фото..." oninput="handleComposerResize(this)" onkeydown="handleComposerKeydown(event)" class="flex-1 bg-transparent text-[14px] text-[#09090B] placeholder-[#A1A1AA] leading-snug py-1 outline-none resize-none max-h-28"></textarea>
         </div>
 
-        <!-- Signature Solid Black Squircle Send Button with Sharp White Upward Arrow (↑) -->
-        <button id="chatComposerSendBtn" type="submit" aria-label="Отправить" class="w-10 h-10 rounded-xl bg-[#09090B] text-white hover:bg-[#27272A] active:scale-95 transition-all flex items-center justify-center shrink-0 shadow-xs">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <button id="chatComposerSendBtn" type="submit" aria-label="Отправить" class="w-10 h-10 rounded-xl bg-[#09090B] text-white hover:bg-[#27272A] active:scale-95 transition-all flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="19" x2="12" y2="5" />
             <polyline points="5 12 12 5 19 12" />
           </svg>
@@ -535,7 +531,7 @@
          =================================================================== -->
     <section id="view-workouts" class="app-view hidden flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-4 bg-white">
 
-      <!-- Stark Obsidian Black Contrast Block: Interactive Rest Timer -->
+      <!-- Interactive Rest Timer -->
       <div id="restTimerCard" class="rounded-2xl bg-[#09090B] text-white p-4 shadow-[0_10px_28px_rgba(9,9,11,0.16)] transition-all">
         <div class="flex items-center justify-between gap-3">
           <div>
@@ -546,11 +542,11 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <button id="restTimerStartBtn" onclick="toggleRestTimer()" class="px-4 py-2.5 rounded-xl bg-white text-[#09090B] hover:bg-[#F5F5F7] active:scale-95 transition-all text-xs font-bold flex items-center gap-1.5">
-              <span id="restTimerIcon">▶</span>
-              <span id="restTimerLabel">Старт</span>
+            <button type="button" id="restTimerStartBtn" onclick="toggleRestTimer()" class="px-4 py-2.5 rounded-xl bg-white text-[#09090B] hover:bg-[#F5F5F7] active:scale-95 transition-all text-xs font-bold flex items-center gap-1.5">
+              <span id="restTimerIcon" class="pointer-events-none">▶</span>
+              <span id="restTimerLabel" class="pointer-events-none">Старт</span>
             </button>
-            <button onclick="resetRestTimer()" aria-label="Сброс таймера" class="w-10 h-10 rounded-xl bg-[#18181B] border border-[#27272A] text-white hover:border-white active:scale-95 transition-all flex items-center justify-center text-sm font-bold">
+            <button type="button" onclick="resetRestTimer()" aria-label="Сброс таймера" class="w-10 h-10 rounded-xl bg-[#18181B] border border-[#27272A] text-white hover:border-white active:scale-95 transition-all flex items-center justify-center text-sm font-bold">
               ↺
             </button>
           </div>
@@ -558,16 +554,16 @@
 
         <!-- Preset Pills -->
         <div class="grid grid-cols-4 gap-1.5 mt-3 pt-3 border-t border-[#27272A]">
-          <button onclick="setTimerPreset(60)" data-sec="60" class="timer-preset-btn font-mono-num py-1.5 rounded-lg text-xs font-bold transition-all">60с</button>
-          <button onclick="setTimerPreset(90)" data-sec="90" class="timer-preset-btn font-mono-num py-1.5 rounded-lg text-xs font-bold transition-all">90с</button>
-          <button onclick="setTimerPreset(120)" data-sec="120" class="timer-preset-btn font-mono-num py-1.5 rounded-lg text-xs font-bold transition-all">120с</button>
-          <button onclick="setTimerPreset(180)" data-sec="180" class="timer-preset-btn font-mono-num py-1.5 rounded-lg text-xs font-bold transition-all">180с</button>
+          <button type="button" onclick="setTimerPreset(60)" data-sec="60" class="timer-preset-btn font-mono-num py-1.5 rounded-lg text-xs font-bold transition-all">60с</button>
+          <button type="button" onclick="setTimerPreset(90)" data-sec="90" class="timer-preset-btn font-mono-num py-1.5 rounded-lg text-xs font-bold transition-all">90с</button>
+          <button type="button" onclick="setTimerPreset(120)" data-sec="120" class="timer-preset-btn font-mono-num py-1.5 rounded-lg text-xs font-bold transition-all">120с</button>
+          <button type="button" onclick="setTimerPreset(180)" data-sec="180" class="timer-preset-btn font-mono-num py-1.5 rounded-lg text-xs font-bold transition-all">180с</button>
         </div>
       </div>
 
-      <!-- CLEAN SLATE ONBOARDING CARD (Shown when 0 workout days exist) -->
+      <!-- Clean Slate Onboarding Card (Shown when 0 workout days exist) -->
       <div id="workoutsOnboardingCard" class="rounded-3xl bg-[#F5F5F7] border border-[#E4E4E7] p-6 text-center space-y-5">
-        <div class="w-14 h-14 rounded-2xl bg-[#09090B] text-white mx-auto flex items-center justify-center shadow-sm">
+        <div class="w-14 h-14 rounded-2xl bg-[#09090B] text-white mx-auto flex items-center justify-center">
           <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 10.5v3M22 10.5v3M12 6.5v11" />
           </svg>
@@ -581,15 +577,13 @@
         </div>
 
         <div class="space-y-2.5 pt-1">
-          <!-- Primary CTA with white circular icon badge inside -->
-          <button onclick="openChatWithPlanPrompt()" class="btn-mono-primary w-full py-3.5 px-4 text-xs flex items-center justify-center gap-2.5">
-            <span class="w-6 h-6 rounded-full bg-white text-[#09090B] flex items-center justify-center font-bold text-xs shrink-0">✦</span>
-            <span>Создать программу через ИИ</span>
+          <button type="button" onclick="openChatWithPlanPrompt()" class="btn-mono-primary w-full py-3.5 px-4 text-xs flex items-center justify-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-white text-[#09090B] flex items-center justify-center font-bold text-xs shrink-0 pointer-events-none">✦</span>
+            <span class="pointer-events-none">Создать программу через ИИ</span>
           </button>
 
-          <!-- Secondary Outline CTA -->
-          <button onclick="openNewDayModalForm()" class="btn-mono-outline w-full py-3 px-4 text-xs flex items-center justify-center gap-2">
-            <span>+ Добавить день вручную</span>
+          <button type="button" onclick="openNewDayModalForm()" class="btn-mono-outline w-full py-3 px-4 text-xs flex items-center justify-center gap-2">
+            <span class="pointer-events-none">+ Добавить день вручную</span>
           </button>
         </div>
       </div>
@@ -598,7 +592,7 @@
       <form id="newDayInlineForm" onsubmit="createWorkoutDay(event)" class="hidden rounded-2xl bg-white border-[1.5px] border-[#09090B] p-4 space-y-3 shadow-sm">
         <div class="flex items-center justify-between">
           <span class="font-display text-xs font-extrabold uppercase tracking-wider text-[#09090B]">Новый тренировочный день</span>
-          <button type="button" onclick="closeNewDayModalForm()" class="text-xs font-bold text-[#71717A] hover:text-[#09090B]">✕</button>
+          <button type="button" onclick="closeNewDayModalForm()" class="text-xs font-bold text-[#71717A] hover:text-[#09090B] px-2 py-1">✕</button>
         </div>
         <input type="text" id="newDayTitleInput" required placeholder="Например: День 1 — Грудь и Спина" class="w-full rounded-xl bg-[#F5F5F7] border border-[#E4E4E7] focus:border-[#09090B] focus:bg-white px-3.5 py-2.5 text-xs font-medium text-[#09090B] outline-none" />
         <div class="flex gap-2">
@@ -607,14 +601,12 @@
         </div>
       </form>
 
-      <!-- Active Workouts Dashboard (Visible when >= 1 day exists) -->
+      <!-- Active Workouts Dashboard -->
       <div id="workoutsActiveArea" class="hidden space-y-3.5">
-        <!-- Day Selector Pills Strip -->
         <div id="workoutDayPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           <!-- Rendered dynamically -->
         </div>
 
-        <!-- Active Day Header & Progress Card -->
         <div class="rounded-2xl bg-[#F5F5F7] border border-[#E4E4E7] p-4 space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0 flex-1">
@@ -623,36 +615,33 @@
             </div>
 
             <div class="flex items-center gap-1.5 shrink-0">
-              <button onclick="openChatToRefineCurrentDay()" class="btn-mono-outline px-2.5 py-1.5 rounded-xl text-[11px]">
+              <button type="button" onclick="openChatToRefineCurrentDay()" class="btn-mono-outline px-2.5 py-1.5 rounded-xl text-[11px]">
                 ✦ ИИ-правка
               </button>
-              <button onclick="removeCurrentWorkoutDay()" aria-label="Удалить день" title="Удалить тренировочный день" class="btn-mono-subtle w-8 h-8 flex items-center justify-center text-xs text-[#09090B]">
+              <button type="button" onclick="removeCurrentWorkoutDay()" aria-label="Удалить день" title="Удалить тренировочный день" class="btn-mono-subtle w-8 h-8 flex items-center justify-center text-xs text-[#09090B]">
                 ✕
               </button>
             </div>
           </div>
 
-          <!-- Crisp Monochrome Progress Bar -->
           <div class="w-full h-2 rounded-full bg-[#E4E4E7] overflow-hidden">
             <div id="dayProgressBarFill" class="h-full bg-[#09090B] rounded-full transition-all duration-300" style="width: 0%;"></div>
           </div>
         </div>
 
-        <!-- Exercise Cards List -->
         <div id="exercisesCardsContainer" class="space-y-2.5">
           <!-- Rendered dynamically -->
         </div>
 
-        <!-- Add Exercise Section -->
         <div class="pt-1">
-          <button id="openAddExFormBtn" onclick="toggleAddExerciseDrawer(true)" class="btn-mono-outline w-full py-3 px-4 text-xs flex items-center justify-center gap-2">
-            <span>+ Добавить упражнение</span>
+          <button type="button" id="openAddExFormBtn" onclick="toggleAddExerciseDrawer(true)" class="btn-mono-outline w-full py-3 px-4 text-xs flex items-center justify-center gap-2">
+            <span class="pointer-events-none">+ Добавить упражнение</span>
           </button>
 
           <form id="addExerciseDrawerForm" onsubmit="createNewExercise(event)" class="hidden rounded-2xl bg-white border-[1.5px] border-[#09090B] p-4 space-y-3">
             <div class="flex items-center justify-between">
               <span class="font-display text-xs font-extrabold text-[#09090B]">Новое упражнение</span>
-              <button type="button" onclick="toggleAddExerciseDrawer(false)" class="text-xs font-bold text-[#71717A]">✕</button>
+              <button type="button" onclick="toggleAddExerciseDrawer(false)" class="text-xs font-bold text-[#71717A] px-2 py-1">✕</button>
             </div>
             <input type="text" id="exFormName" required placeholder="Название (напр. Жим штанги лежа)" class="w-full rounded-xl bg-[#F5F5F7] border border-[#E4E4E7] focus:border-[#09090B] focus:bg-white px-3 py-2.5 text-xs text-[#09090B] outline-none" />
             <div class="grid grid-cols-3 gap-2">
@@ -684,26 +673,26 @@
          =================================================================== -->
     <section id="view-nutrition" class="app-view hidden flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-4 bg-white">
 
-      <!-- Date Switcher (< Вчера | Сегодня | Завтра >) -->
+      <!-- Date Switcher -->
       <div class="rounded-2xl bg-[#F5F5F7] border border-[#E4E4E7] p-1.5 flex items-center justify-between">
-        <button onclick="shiftActiveDate(-1)" aria-label="Предыдущий день" class="stepper-btn rounded-xl border border-[#E4E4E7]">
+        <button type="button" onclick="shiftActiveDate(-1)" aria-label="Предыдущий день" class="stepper-btn rounded-xl border border-[#E4E4E7]">
           ‹
         </button>
         <div class="text-center">
           <div id="activeDateTitle" class="font-display text-xs font-extrabold text-[#09090B]">Сегодня</div>
-          <div id="activeDateSubtitle" class="font-mono-num text-[10px] text-[#71717A]">2026-11-23</div>
+          <div id="activeDateSubtitle" class="font-mono-num text-[10px] text-[#71717A]">2026-12-01</div>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="jumpTodayBtn" onclick="jumpToTodayDate()" class="hidden px-2.5 py-1 rounded-lg bg-[#09090B] text-white text-[10px] font-bold">
+          <button type="button" id="jumpTodayBtn" onclick="jumpToTodayDate()" class="hidden px-2.5 py-1 rounded-lg bg-[#09090B] text-white text-[10px] font-bold">
             Сегодня
           </button>
-          <button onclick="shiftActiveDate(1)" aria-label="Следующий день" class="stepper-btn rounded-xl border border-[#E4E4E7]">
+          <button type="button" onclick="shiftActiveDate(1)" aria-label="Следующий день" class="stepper-btn rounded-xl border border-[#E4E4E7]">
             ›
           </button>
         </div>
       </div>
 
-      <!-- High-Contrast Obsidian Black Calories Hero + Macro Grid -->
+      <!-- Calories Hero + Macro Grid -->
       <div class="space-y-2.5">
         <div class="rounded-2xl bg-[#09090B] text-white p-4 shadow-[0_8px_24px_rgba(9,9,11,0.12)]">
           <div class="flex items-start justify-between">
@@ -715,7 +704,7 @@
               </div>
               <p id="dashKcalRemaining" class="font-mono-num text-[11px] text-[#E4E4E7] mt-1">Осталось: 2600 ккал</p>
             </div>
-            <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-[#18181B] border border-[#27272A] hover:border-white text-white text-[11px] font-bold transition-colors">
+            <button type="button" onclick="openSettingsModal()" class="px-3 py-1.5 rounded-xl bg-[#18181B] border border-[#27272A] hover:border-white text-white text-[11px] font-bold transition-colors">
               Цель КБЖУ
             </button>
           </div>
@@ -725,7 +714,7 @@
           </div>
         </div>
 
-        <!-- 3 Macro Cards (Protein, Fat, Carbs) -->
+        <!-- 3 Macro Cards -->
         <div class="grid grid-cols-3 gap-2">
           <div class="rounded-2xl bg-white border border-[#E4E4E7] p-3">
             <div class="flex items-center justify-between">
@@ -768,33 +757,30 @@
         </div>
       </div>
 
-      <!-- Segmented Sub-Navigation inside Tab 3 (Дневник | Справочник | Заметки) -->
+      <!-- Segmented Sub-Navigation -->
       <div class="grid grid-cols-3 gap-1.5 bg-[#F5F5F7] p-1 rounded-2xl border border-[#E4E4E7]">
-        <button onclick="switchNutriSubTab('diary')" data-sub="diary" class="nutri-sub-pill py-2 rounded-xl text-xs font-bold transition-all bg-[#09090B] text-white">
+        <button type="button" onclick="switchNutriSubTab('diary')" data-sub="diary" class="nutri-sub-pill py-2 rounded-xl text-xs font-bold transition-all bg-[#09090B] text-white">
           Дневник
         </button>
-        <button onclick="switchNutriSubTab('directory')" data-sub="directory" class="nutri-sub-pill py-2 rounded-xl text-xs font-bold transition-all text-[#71717A]">
+        <button type="button" onclick="switchNutriSubTab('directory')" data-sub="directory" class="nutri-sub-pill py-2 rounded-xl text-xs font-bold transition-all text-[#71717A]">
           Справочник
         </button>
-        <button onclick="switchNutriSubTab('notes')" data-sub="notes" class="nutri-sub-pill py-2 rounded-xl text-xs font-bold transition-all text-[#71717A]">
+        <button type="button" onclick="switchNutriSubTab('notes')" data-sub="notes" class="nutri-sub-pill py-2 rounded-xl text-xs font-bold transition-all text-[#71717A]">
           Заметки дня
         </button>
       </div>
 
       <!-- SUB-VIEW A: DIARY + SMART FOOD PARSER + AI ADVISOR -->
       <div id="subview-diary" class="nutri-subview space-y-3.5">
-        <!-- AI Advisor Primary Button -->
-        <button id="aiAdvisorTriggerBtn" onclick="fetchNutritionAdvisorPicks()" class="btn-mono-primary w-full py-3 px-4 text-xs flex items-center justify-center gap-2.5">
-          <span class="w-6 h-6 rounded-full bg-white text-[#09090B] flex items-center justify-center font-bold text-xs shrink-0">✦</span>
-          <span>ИИ-Советник: что съесть до нормы?</span>
+        <button type="button" id="aiAdvisorTriggerBtn" onclick="fetchNutritionAdvisorPicks()" class="btn-mono-primary w-full py-3 px-4 text-xs flex items-center justify-center gap-2.5">
+          <span class="w-6 h-6 rounded-full bg-white text-[#09090B] flex items-center justify-center font-bold text-xs shrink-0 pointer-events-none">✦</span>
+          <span class="pointer-events-none">ИИ-Советник: что съесть до нормы?</span>
         </button>
 
-        <!-- AI Advisor Recommendations Container -->
         <div id="aiAdvisorResultsBox" class="hidden rounded-2xl bg-[#F5F5F7] border-[1.5px] border-[#09090B] p-3.5 space-y-2.5">
           <!-- Rendered by JS -->
         </div>
 
-        <!-- Quick Food Logger + AI Smart Parser -->
         <div class="rounded-2xl bg-white border border-[#E4E4E7] p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="font-display text-xs font-extrabold text-[#09090B]">Записать прием пищи</span>
@@ -805,12 +791,11 @@
 
           <div class="flex gap-2">
             <input type="text" id="smartFoodInput" placeholder="200г куриной грудки и 150г гречки..." class="flex-1 rounded-xl bg-[#F5F5F7] border border-[#E4E4E7] focus:border-[#09090B] focus:bg-white px-3 py-2.5 text-xs text-[#09090B] outline-none" />
-            <button id="smartFoodParseBtn" onclick="parseFoodWithAI()" class="btn-mono-outline px-3.5 py-2 rounded-xl text-xs shrink-0">
+            <button type="button" id="smartFoodParseBtn" onclick="parseFoodWithAI()" class="btn-mono-outline px-3.5 py-2 rounded-xl text-xs shrink-0">
               ИИ-расчет
             </button>
           </div>
 
-          <!-- Manual Meal Form -->
           <form id="manualMealDrawer" onsubmit="addManualMealSubmit(event)" class="hidden pt-2.5 border-t border-[#E4E4E7] space-y-2.5">
             <input type="text" id="manualMealTitle" required placeholder="Название блюда" class="w-full rounded-xl bg-[#F5F5F7] border border-[#E4E4E7] focus:border-[#09090B] px-3 py-2 text-xs text-[#09090B] outline-none" />
             <div class="grid grid-cols-4 gap-1.5">
@@ -835,7 +820,6 @@
           </form>
         </div>
 
-        <!-- Logged Meals List -->
         <div class="space-y-2">
           <div class="flex items-center justify-between px-0.5">
             <span class="font-display text-xs font-extrabold text-[#09090B]">Съедено за день</span>
@@ -847,9 +831,8 @@
         </div>
       </div>
 
-      <!-- SUB-VIEW B: FOOD & SUPPLEMENTS REFERENCE DIRECTORY (38+ ITEMS) -->
+      <!-- SUB-VIEW B: FOOD & SUPPLEMENTS REFERENCE DIRECTORY -->
       <div id="subview-directory" class="nutri-subview hidden space-y-3">
-        <!-- AI Search Any Dish -->
         <div class="rounded-2xl bg-[#F5F5F7] border border-[#E4E4E7] p-3.5 space-y-2">
           <span class="font-display text-xs font-extrabold text-[#09090B] block">Узнать КБЖУ любого блюда через ИИ</span>
           <form onsubmit="searchDishInAI(event)" class="flex gap-2">
@@ -863,13 +846,11 @@
           </div>
         </div>
 
-        <!-- Filter Input & Category Pills -->
         <input type="text" id="dirFilterInput" oninput="renderFoodDirectory()" placeholder="Поиск по базе (грудка, творог, гречка, лосось...)" class="w-full rounded-xl bg-white border border-[#E4E4E7] focus:border-[#09090B] px-3.5 py-2.5 text-xs text-[#09090B] outline-none" />
         <div id="dirCategoryPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <!-- Rendered by JS -->
         </div>
 
-        <!-- Directory Items -->
         <div id="dirItemsContainer" class="space-y-2">
           <!-- Rendered by JS -->
         </div>
@@ -883,7 +864,6 @@
             <span id="noteDayKcalBadge" class="font-mono-num text-[11px] font-bold px-2.5 py-1 rounded-lg bg-[#09090B] text-white">0 ккал</span>
           </div>
 
-          <!-- Morning Weight & Sleep Hours -->
           <div class="grid grid-cols-2 gap-2.5">
             <div class="rounded-xl bg-[#F5F5F7] border border-[#E4E4E7] px-3 py-2.5 flex items-center justify-between">
               <span class="text-[11px] font-semibold text-[#71717A]">Вес утром</span>
@@ -902,7 +882,6 @@
             </div>
           </div>
 
-          <!-- Energy / Mood Selector Pills -->
           <div class="space-y-1.5">
             <span class="text-[11px] font-semibold text-[#71717A] block">Состояние / Энергия</span>
             <div class="grid grid-cols-4 gap-1.5" id="moodPillsRow">
@@ -913,14 +892,12 @@
             </div>
           </div>
 
-          <!-- Freeform Daily Notes -->
           <div class="space-y-1.5">
             <span class="text-[11px] font-semibold text-[#71717A] block">Заметки за день</span>
             <textarea id="bioNoteTextarea" rows="4" oninput="saveCurrentDayNote()" placeholder="Запиши самочувствие, рабочие веса, итоги по калориям или комментарии ИИ..." class="w-full rounded-xl bg-[#F5F5F7] border border-[#E4E4E7] focus:border-[#09090B] focus:bg-white p-3 text-xs text-[#09090B] leading-relaxed outline-none resize-none"></textarea>
           </div>
         </div>
 
-        <!-- History Log Across Dates -->
         <div id="notesHistoryLog" class="space-y-1.5">
           <!-- Rendered by JS -->
         </div>
@@ -928,29 +905,29 @@
     </section>
 
     <!-- ===================================================================
-         DOCKED PURE-WHITE BOTTOM NAVIGATION BAR (ZERO EMPTY GAP)
+         DOCKED PURE-WHITE BOTTOM NAVIGATION BAR
          =================================================================== -->
-    <footer class="shrink-0 z-30 bg-white border-t border-[#E4E4E7] px-3 pt-2 safe-bottom-bar select-none">
+    <footer class="shrink-0 z-30 bg-white border-t border-[#E4E4E7] px-3 pt-2 safe-bottom-bar">
       <nav class="bg-[#F5F5F7] border border-[#E4E4E7] rounded-2xl p-1 grid grid-cols-3 gap-1">
-        <button onclick="switchAppTab('chat')" data-tab="chat" class="nav-tab-btn py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-bold transition-all bg-[#09090B] text-white">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" onclick="switchAppTab('chat')" data-tab="chat" class="nav-tab-btn py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-bold transition-all bg-[#09090B] text-white">
+          <svg class="w-4 h-4 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
           </svg>
-          <span class="truncate">ЧАТ С ИИ</span>
+          <span class="truncate pointer-events-none">ЧАТ С ИИ</span>
         </button>
 
-        <button onclick="switchAppTab('workouts')" data-tab="workouts" class="nav-tab-btn py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-bold transition-all text-[#71717A] hover:text-[#09090B]">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" onclick="switchAppTab('workouts')" data-tab="workouts" class="nav-tab-btn py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-bold transition-all text-[#71717A] hover:text-[#09090B]">
+          <svg class="w-4 h-4 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M2 10.5v3M22 10.5v3M12 6.5v11" />
           </svg>
-          <span class="truncate">ТРЕНИРОВКИ</span>
+          <span class="truncate pointer-events-none">ТРЕНИРОВКИ</span>
         </button>
 
-        <button onclick="switchAppTab('nutrition')" data-tab="nutrition" class="nav-tab-btn py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-bold transition-all text-[#71717A] hover:text-[#09090B]">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" onclick="switchAppTab('nutrition')" data-tab="nutrition" class="nav-tab-btn py-2.5 px-2 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-bold transition-all text-[#71717A] hover:text-[#09090B]">
+          <svg class="w-4 h-4 shrink-0 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 20V10M12 20V4M6 20v-6" />
           </svg>
-          <span class="truncate">КБЖУ И СОВЕТНИК</span>
+          <span class="truncate pointer-events-none">КБЖУ И СОВЕТНИК</span>
         </button>
       </nav>
     </footer>
@@ -958,7 +935,7 @@
     <!-- ===================================================================
          MODAL: GRAM SLIDER / INPUT CALCULATOR FOR DIRECTORY ITEMS
          =================================================================== -->
-    <div id="gramModal" class="hidden fixed inset-0 z-50 bg-[#09090B]/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div id="gramModal" class="hidden fixed inset-0 z-50 bg-[#09090B]/60 flex items-end sm:items-center justify-center p-4">
       <div class="w-full max-w-[420px] rounded-3xl bg-white border-[1.5px] border-[#09090B] p-5 space-y-4 shadow-2xl">
         <div class="flex items-start justify-between gap-2">
           <div>
@@ -966,7 +943,7 @@
             <h3 id="gramModalTitle" class="font-display text-base font-extrabold text-[#09090B] mt-1.5">Продукт</h3>
             <p id="gramModalBaseInfo" class="font-mono-num text-[11px] text-[#71717A] mt-0.5">На 100г: 113 ккал</p>
           </div>
-          <button onclick="closeGramModal()" class="btn-mono-subtle w-8 h-8 flex items-center justify-center text-xs">✕</button>
+          <button type="button" onclick="closeGramModal()" class="btn-mono-subtle w-8 h-8 flex items-center justify-center text-xs">✕</button>
         </div>
 
         <div class="space-y-3">
@@ -993,7 +970,7 @@
           <!-- Updated dynamically -->
         </div>
 
-        <button onclick="confirmAddGramItem()" class="btn-mono-primary w-full py-3.5 text-xs">
+        <button type="button" onclick="confirmAddGramItem()" class="btn-mono-primary w-full py-3.5 text-xs">
           Добавить в дневник
         </button>
       </div>
@@ -1009,11 +986,11 @@
     <!-- ===================================================================
          MODAL: SETTINGS (GOALS, API KEY, BACKUP JSON, RESET)
          =================================================================== -->
-    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-[#09090B]/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-[#09090B]/60 flex items-end sm:items-center justify-center p-4">
       <div class="w-full max-w-[430px] max-h-[88dvh] overflow-y-auto rounded-3xl bg-white border-[1.5px] border-[#09090B] p-5 space-y-4 shadow-2xl">
         <div class="flex items-center justify-between pb-3 border-b border-[#E4E4E7]">
           <h3 class="font-display text-base font-extrabold text-[#09090B]">Настройки MONOLITH</h3>
-          <button onclick="closeSettingsModal()" class="btn-mono-subtle w-8 h-8 flex items-center justify-center text-xs">✕</button>
+          <button type="button" onclick="closeSettingsModal()" class="btn-mono-subtle w-8 h-8 flex items-center justify-center text-xs">✕</button>
         </div>
 
         <!-- Daily KBJU Goals -->
@@ -1037,12 +1014,12 @@
               <input type="number" id="setGoalCarb" class="font-mono-num w-full rounded-xl bg-[#F5F5F7] border border-[#E4E4E7] focus:border-[#09090B] px-3 py-2 text-xs font-bold text-[#09090B] outline-none" />
             </div>
           </div>
-          <button onclick="saveSettingsGoals()" class="btn-mono-primary w-full py-2.5 text-xs">
+          <button type="button" onclick="saveSettingsGoals()" class="btn-mono-primary w-full py-2.5 text-xs">
             Сохранить цели КБЖУ
           </button>
         </div>
 
-        <!-- Optional Gemini API Key for Offline/Local Standalone HTML -->
+        <!-- Gemini Model & API Key -->
         <div class="space-y-2.5 pt-3 border-t border-[#E4E4E7]">
           <span class="font-display text-xs font-extrabold uppercase tracking-wider text-[#09090B] block">ИИ-модель и Gemini API Ключ</span>
           <div>
@@ -1057,7 +1034,7 @@
           </p>
           <div class="flex gap-2">
             <input type="password" id="setApiKeyInput" placeholder="AIzaSy..." class="font-mono-num flex-1 rounded-xl bg-[#F5F5F7] border border-[#E4E4E7] focus:border-[#09090B] px-3 py-2 text-xs text-[#09090B] outline-none" />
-            <button onclick="saveSettingsApiKey()" class="btn-mono-outline px-4 py-2 rounded-xl text-xs shrink-0">
+            <button type="button" onclick="saveSettingsApiKey()" class="btn-mono-outline px-4 py-2 rounded-xl text-xs shrink-0">
               OK
             </button>
           </div>
@@ -1076,7 +1053,7 @@
             ↓ Скачать чистый index.html
           </button>
           <div class="grid grid-cols-2 gap-2">
-            <button onclick="exportBackupJSON()" class="btn-mono-subtle py-2.5 px-3 text-xs">
+            <button type="button" onclick="exportBackupJSON()" class="btn-mono-subtle py-2.5 px-3 text-xs">
               ↓ Экспорт JSON
             </button>
             <label class="btn-mono-subtle py-2.5 px-3 text-xs text-center cursor-pointer">
@@ -1087,7 +1064,7 @@
           <button type="button" onclick="resetDesignToDefault()" class="btn-mono-outline w-full py-2.5 px-3 text-xs">
             Сбросить дизайн к стандарту (White &amp; Black)
           </button>
-          <button id="resetAllBtn" onclick="handleResetAllData()" class="w-full py-2.5 px-3 rounded-xl border border-[#E4E4E7] hover:border-[#09090B] text-xs font-bold text-[#71717A] hover:text-[#09090B] transition-colors">
+          <button type="button" id="resetAllBtn" onclick="handleResetAllData()" class="w-full py-2.5 px-3 rounded-xl border border-[#E4E4E7] hover:border-[#09090B] text-xs font-bold text-[#71717A] hover:text-[#09090B] transition-colors">
             Сбросить все данные (чистый лист)
           </button>
         </div>
@@ -1095,12 +1072,12 @@
     </div>
 
     <!-- ===================================================================
-         MONOCHROME TOAST NOTIFICATION BANNER (NO ALERT/CONFIRM USED)
+         MONOCHROME TOAST NOTIFICATION BANNER
          =================================================================== -->
     <div id="monoToast" class="safe-toast-top pointer-events-none fixed left-1/2 -translate-x-1/2 z-50 max-w-[440px] w-[92%] opacity-0 -translate-y-2 transition-all duration-200">
       <div class="px-4 py-3 rounded-2xl bg-[#09090B] text-white shadow-[0_12px_32px_rgba(9,9,11,0.28)] text-xs font-semibold flex items-center justify-between gap-3">
         <span id="monoToastText">Готово</span>
-        <button id="monoToastUndoBtn" onclick="triggerToastUndo()" class="hidden pointer-events-auto px-2.5 py-1 rounded-lg bg-white text-[#09090B] font-bold text-[11px]">
+        <button type="button" id="monoToastUndoBtn" onclick="triggerToastUndo()" class="hidden pointer-events-auto px-2.5 py-1 rounded-lg bg-white text-[#09090B] font-bold text-[11px]">
           Отменить
         </button>
       </div>
@@ -1113,9 +1090,9 @@
        ===================================================================== -->
   <script>
     // =========================================================================
-    // 1. STORAGE KEYS & DEFAULT CONFIGURATIONS
+    // 1. VERSIONING, STORAGE KEYS & DEFAULT CONFIGURATIONS
     // =========================================================================
-    const APP_BUILD_VERSION = '2026.12.01.2';
+    const APP_BUILD_VERSION = '2026.12.01.3';
 
     function forceRefreshAppFromServer() {
       if (typeof showMonoToast === 'function') {
@@ -1140,7 +1117,7 @@
           }
         }
       } catch (e) {
-        // Игнорируем в офлайн-режиме
+        // Offline mode: ignore
       }
     }
 
@@ -1202,7 +1179,6 @@
     // 2. BUILT-IN FITNESS FOOD & SUPPLEMENTS DIRECTORY (PER 100G)
     // =========================================================================
     const FOOD_DIRECTORY = [
-      // Белки
       { name: 'Куриная грудка (филе, сырая)', cat: 'Белки', kcal: 113, protein: 23.6, fats: 1.9, carbs: 0.4 },
       { name: 'Куриная грудка (вареная/запеченная)', cat: 'Белки', kcal: 151, protein: 30.5, fats: 2.5, carbs: 0.5 },
       { name: 'Филе бедра куриного без кожи', cat: 'Белки', kcal: 145, protein: 19.5, fats: 7.2, carbs: 0.0 },
@@ -1214,14 +1190,12 @@
       { name: 'Тунец консервированный в собств. соку', cat: 'Белки', kcal: 96, protein: 21.0, fats: 1.0, carbs: 0.0 },
       { name: 'Треска / Минтай (филе)', cat: 'Белки', kcal: 78, protein: 17.5, fats: 0.7, carbs: 0.0 },
       { name: 'Креветки очищенные вареные', cat: 'Белки', kcal: 99, protein: 20.9, fats: 1.1, carbs: 0.2 },
-      // Молочка
       { name: 'Творог обезжиренный (0.1–1%)', cat: 'Молочка', kcal: 85, protein: 18.0, fats: 0.6, carbs: 1.8 },
       { name: 'Творог 5%', cat: 'Молочка', kcal: 121, protein: 17.2, fats: 5.0, carbs: 1.8 },
       { name: 'Греческий йогурт 2% натуральный', cat: 'Молочка', kcal: 66, protein: 8.0, fats: 2.0, carbs: 4.0 },
       { name: 'Сыр моцарелла легкая', cat: 'Молочка', kcal: 220, protein: 24.0, fats: 13.0, carbs: 1.5 },
       { name: 'Молоко 2.5%', cat: 'Молочка', kcal: 54, protein: 2.9, fats: 2.5, carbs: 4.8 },
       { name: 'Кефир 1%', cat: 'Молочка', kcal: 40, protein: 3.0, fats: 1.0, carbs: 4.0 },
-      // Углеводы
       { name: 'Гречка (сухая крупа)', cat: 'Углеводы', kcal: 335, protein: 12.6, fats: 3.3, carbs: 62.1 },
       { name: 'Гречка отварная на воде', cat: 'Углеводы', kcal: 110, protein: 4.2, fats: 1.1, carbs: 21.3 },
       { name: 'Рис белый / басмати (сухой)', cat: 'Углеводы', kcal: 344, protein: 6.7, fats: 0.7, carbs: 78.9 },
@@ -1232,16 +1206,13 @@
       { name: 'Банан спелый (без кожуры)', cat: 'Углеводы', kcal: 96, protein: 1.5, fats: 0.5, carbs: 21.0 },
       { name: 'Хлебцы цельнозерновые', cat: 'Углеводы', kcal: 310, protein: 10.5, fats: 2.8, carbs: 58.0 },
       { name: 'Мед натуральный', cat: 'Углеводы', kcal: 328, protein: 0.8, fats: 0.0, carbs: 80.3 },
-      // Жиры
       { name: 'Авокадо', cat: 'Жиры', kcal: 160, protein: 2.0, fats: 14.7, carbs: 1.8 },
       { name: 'Миндаль / Грецкий орех', cat: 'Жиры', kcal: 610, protein: 18.6, fats: 53.7, carbs: 13.0 },
       { name: 'Арахисовая паста без сахара', cat: 'Жиры', kcal: 588, protein: 25.0, fats: 50.0, carbs: 14.0 },
       { name: 'Оливковое / льняное масло', cat: 'Жиры', kcal: 898, protein: 0.0, fats: 99.8, carbs: 0.0 },
       { name: 'Темный шоколад 75–85%', cat: 'Жиры', kcal: 545, protein: 8.5, fats: 38.0, carbs: 36.0 },
-      // Овощи
       { name: 'Огурцы / Помидоры / Перец свежие', cat: 'Овощи', kcal: 20, protein: 0.9, fats: 0.2, carbs: 3.8 },
       { name: 'Брокколи / Стручковая фасоль', cat: 'Овощи', kcal: 34, protein: 2.8, fats: 0.4, carbs: 6.6 },
-      // Спортпит
       { name: 'Сывороточный протеин (Whey)', cat: 'Спортпит', kcal: 385, protein: 78.0, fats: 5.0, carbs: 7.0 },
       { name: 'Казеин (ночной протеин)', cat: 'Спортпит', kcal: 365, protein: 76.0, fats: 2.5, carbs: 8.0 },
       { name: 'Гейнер (углеводно-белковый)', cat: 'Спортпит', kcal: 388, protein: 20.0, fats: 3.5, carbs: 69.0 },
@@ -1284,7 +1255,8 @@
         isRunning: false
       },
       undoAction: null,
-      resetConfirmPending: false
+      resetConfirmPending: false,
+      toastTimerId: null
     };
 
     // =========================================================================
@@ -1332,10 +1304,30 @@
       return safe;
     }
 
+    function mergeDeepConfig(base, override) {
+      const res = JSON.parse(JSON.stringify(base));
+      if (!override || typeof override !== 'object') return res;
+      if (override.appTitle) res.appTitle = override.appTitle;
+      if (override.botName) res.botName = override.botName;
+      if (override.appSubtitle) res.appSubtitle = override.appSubtitle;
+      if (typeof override.fontScale === 'number') res.fontScale = override.fontScale;
+      if (override.buttonStyle) res.buttonStyle = override.buttonStyle;
+      if (typeof override.customCss === 'string') res.customCss = override.customCss;
+      if (typeof override.customHtml === 'string') res.customHtml = override.customHtml;
+      if (typeof override.customJs === 'string') res.customJs = override.customJs;
+      if (override.fonts) res.fonts = { ...res.fonts, ...override.fonts };
+      if (override.colors) res.colors = { ...res.colors, ...override.colors };
+      if (override.borderRadius) res.borderRadius = { ...res.borderRadius, ...override.borderRadius };
+      return res;
+    }
+
     function loadAllFromStorage() {
       try {
         const savedWorkouts = localStorage.getItem(STORE.WORKOUTS);
-        if (savedWorkouts) state.workouts = JSON.parse(savedWorkouts) || [];
+        if (savedWorkouts) {
+          const parsed = JSON.parse(savedWorkouts);
+          state.workouts = Array.isArray(parsed) ? parsed : [];
+        }
         if (state.workouts.length > 0) {
           state.activeWorkoutDayId = state.workouts[0].id;
         }
@@ -1345,7 +1337,10 @@
 
       try {
         const savedChat = localStorage.getItem(STORE.CHAT);
-        if (savedChat) state.messages = JSON.parse(savedChat) || [];
+        if (savedChat) {
+          const parsed = JSON.parse(savedChat);
+          state.messages = Array.isArray(parsed) ? parsed : [];
+        }
       } catch (err) {
         state.messages = [];
       }
@@ -1362,26 +1357,786 @@
           }
         ];
       }
-// ... existing code ... -->
+
+      try {
+        const savedNutri = localStorage.getItem(STORE.NUTRITION);
+        if (savedNutri) state.nutritionByDate = JSON.parse(savedNutri) || {};
+      } catch (err) {
+        state.nutritionByDate = {};
+      }
+
+      try {
+        const savedNotes = localStorage.getItem(STORE.NOTES);
+        if (savedNotes) state.notesByDate = JSON.parse(savedNotes) || {};
+      } catch (err) {
+        state.notesByDate = {};
+      }
+
+      try {
+        const savedGoals = localStorage.getItem(STORE.GOALS);
+        if (savedGoals) state.goals = { ...DEFAULT_GOALS, ...(JSON.parse(savedGoals) || {}) };
+      } catch (err) {
+        state.goals = { ...DEFAULT_GOALS };
+      }
+
+      try {
+        state.isAdminMode = localStorage.getItem(STORE.ADMIN_MODE) === 'true';
+        const savedCfg = localStorage.getItem(STORE.APP_CONFIG);
+        if (savedCfg) {
+          state.appConfig = mergeDeepConfig(DEFAULT_APP_CONFIG, JSON.parse(savedCfg));
+        }
+      } catch (err) {
+        state.appConfig = JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
+      }
+    }
+
+    function saveWorkouts() {
+      try { localStorage.setItem(STORE.WORKOUTS, JSON.stringify(state.workouts)); } catch (e) {}
+    }
+    function saveChat() {
+      try {
+        const slim = state.messages.slice(-60).map(m => ({
+          ...m,
+          attachments: (m.attachments || []).map(a => ({
+            name: a.name,
+            kind: a.kind,
+            previewUrl: a.kind === 'image' && a.previewUrl && a.previewUrl.length < 180000 ? a.previewUrl : null
+          }))
+        }));
+        localStorage.setItem(STORE.CHAT, JSON.stringify(slim));
+      } catch (e) {}
+    }
+    function saveNutrition() {
+      try { localStorage.setItem(STORE.NUTRITION, JSON.stringify(state.nutritionByDate)); } catch (e) {}
+    }
+    function saveNotes() {
+      try { localStorage.setItem(STORE.NOTES, JSON.stringify(state.notesByDate)); } catch (e) {}
+    }
+    function saveGoals() {
+      try { localStorage.setItem(STORE.GOALS, JSON.stringify(state.goals)); } catch (e) {}
+    }
+    function saveAppConfig() {
+      try { localStorage.setItem(STORE.APP_CONFIG, JSON.stringify(state.appConfig)); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. TOAST NOTIFICATIONS (REPLACES ALERT/CONFIRM)
+    // =========================================================================
+    function showMonoToast(message, undoCallback = null) {
+      const toast = document.getElementById('monoToast');
+      const textEl = document.getElementById('monoToastText');
+      const undoBtn = document.getElementById('monoToastUndoBtn');
+      if (!toast || !textEl) return;
+
+      textEl.textContent = message;
+      state.undoAction = undoCallback;
+
+      if (undoBtn) {
+        if (typeof undoCallback === 'function') {
+          undoBtn.classList.remove('hidden');
+        } else {
+          undoBtn.classList.add('hidden');
+        }
+      }
+
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (state.toastTimerId) clearTimeout(state.toastTimerId);
+      state.toastTimerId = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        state.undoAction = null;
+      }, undoCallback ? 4500 : 2600);
+    }
+
+    function triggerToastUndo() {
+      if (typeof state.undoAction === 'function') {
+        const fn = state.undoAction;
+        state.undoAction = null;
+        fn();
+      }
+      const toast = document.getElementById('monoToast');
+      if (toast) {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }
+    }
+
+    // =========================================================================
+    // 6. DYNAMIC PWA MANIFEST & APPLE TOUCH ICON
+    // =========================================================================
+    function initDynamicPwaAssets() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 180;
+        c.height = 180;
+        const ctx = c.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#09090B';
+          ctx.fillRect(0, 0, 180, 180);
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 14;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(42, 126);
+          ctx.lineTo(42, 54);
+          ctx.lineTo(76, 98);
+          ctx.lineTo(110, 54);
+          ctx.lineTo(110, 126);
+          ctx.stroke();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(142, 90, 14, 0, Math.PI * 2);
+          ctx.fill();
+
+          const iconUrl = c.toDataURL('image/png');
+          const appleLink = document.getElementById('pwa-apple-icon');
+          if (appleLink) appleLink.href = iconUrl;
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 7. LIVE ADMIN DESIGN ENGINE (//admin)
+    // =========================================================================
+    function applyAppConfigToDOM() {
+      const cfg = state.appConfig || DEFAULT_APP_CONFIG;
+      const root = document.documentElement;
+
+      const titleEl = document.getElementById('appTitleText');
+      if (titleEl) titleEl.textContent = cfg.appTitle || 'MONOLITH // AI';
+
+      const statusLabel = document.getElementById('aiStatusLabel');
+      if (statusLabel && !state.isGenerating) {
+        statusLabel.textContent = state.isAdminMode
+          ? 'Режим архитектора (//admin)'
+          : (cfg.appSubtitle || 'ИИ-тренер готов');
+      }
+
+      const fontsToLoad = [cfg.fonts.sans, cfg.fonts.display, cfg.fonts.mono]
+        .filter(Boolean)
+        .filter(f => !['Inter', 'Plus Jakarta Sans', 'JetBrains Mono'].includes(f));
+
+      const dynFontLink = document.getElementById('admin-dynamic-fonts');
+      if (dynFontLink) {
+        if (fontsToLoad.length > 0) {
+          const query = fontsToLoad
+            .map(f => `family=${encodeURIComponent(f)}:wght@400;500;600;700;800`)
+            .join('&');
+          dynFontLink.href = `https://fonts.googleapis.com/css2?${query}&display=swap`;
+        } else {
+          dynFontLink.href = '';
+        }
+      }
+
+      root.style.setProperty('--font-sans', `'${cfg.fonts.sans || 'Inter'}', -apple-system, sans-serif`);
+      root.style.setProperty('--font-display', `'${cfg.fonts.display || 'Plus Jakarta Sans'}', sans-serif`);
+      root.style.setProperty('--font-mono', `'${cfg.fonts.mono || 'JetBrains Mono'}', monospace`);
+      root.style.setProperty('--font-scale', String(cfg.fontScale || 1));
+
+      root.style.setProperty('--bg-page', cfg.colors.bgPage || '#F5F5F7');
+      root.style.setProperty('--bg-card', cfg.colors.bgCard || '#FFFFFF');
+      root.style.setProperty('--bg-subtle', cfg.colors.bgSubtle || '#F5F5F7');
+      root.style.setProperty('--text-main', cfg.colors.textMain || '#09090B');
+      root.style.setProperty('--text-muted', cfg.colors.textMuted || '#71717A');
+      root.style.setProperty('--accent', cfg.colors.accent || '#09090B');
+      root.style.setProperty('--accent-fg', cfg.colors.accentFg || '#FFFFFF');
+      root.style.setProperty('--border-color', cfg.colors.borderColor || '#E4E4E7');
+      root.style.setProperty('--radius-card', cfg.borderRadius.card || '16px');
+      root.style.setProperty('--radius-btn', cfg.borderRadius.btn || '16px');
+
+      const isCustomPalette =
+        (cfg.colors.bgCard || '#FFFFFF').toUpperCase() !== '#FFFFFF' ||
+        (cfg.colors.accent || '#09090B').toUpperCase() !== '#09090B' ||
+        (cfg.colors.textMain || '#09090B').toUpperCase() !== '#09090B';
+
+      if (isCustomPalette) {
+        document.body.setAttribute('data-custom-theme', 'true');
+      } else {
+        document.body.removeAttribute('data-custom-theme');
+      }
+
+      document.body.setAttribute('data-btn-style', cfg.buttonStyle || 'solid-shadow');
+
+      const customStyleTag = document.getElementById('admin-custom-css');
+      if (customStyleTag) {
+        customStyleTag.textContent = cfg.customCss || '';
+      }
+
+      const widgetSlot = document.getElementById('adminCustomWidgetSlot');
+      if (widgetSlot) {
+        if (cfg.customHtml && cfg.customHtml.trim()) {
+          widgetSlot.innerHTML = cfg.customHtml;
+          widgetSlot.classList.remove('hidden');
+        } else {
+          widgetSlot.innerHTML = '';
+          widgetSlot.classList.add('hidden');
+        }
+      }
+
+      if (cfg.customJs && cfg.customJs.trim()) {
+        try {
+          new Function(cfg.customJs)();
+        } catch (err) {
+          // Ignore custom snippet runtime errors
+        }
+      }
+
+      const banner = document.getElementById('adminModeBanner');
+      if (banner) {
+        if (state.isAdminMode) banner.classList.remove('hidden');
+        else banner.classList.add('hidden');
+      }
+    }
+
+    function enterAdminMode() {
+      state.isAdminMode = true;
+      localStorage.setItem(STORE.ADMIN_MODE, 'true');
+      applyAppConfigToDOM();
+    }
+
+    function exitAdminMode() {
+      state.isAdminMode = false;
+      localStorage.setItem(STORE.ADMIN_MODE, 'false');
+      applyAppConfigToDOM();
+      state.messages.push({
+        id: 'msg_' + Date.now(),
+        role: 'bot',
+        text: 'Режим **//admin** выключен. Все внесенные изменения сохранены, я снова работаю как обычный ИИ-тренер и нутрициолог.',
+        time: getTimeHHMM()
+      });
+      saveChat();
+      renderChatStream();
+      showMonoToast('Режим //admin выключен');
+    }
+
+    function resetDesignToDefault() {
+      state.appConfig = JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
+      saveAppConfig();
+      applyAppConfigToDOM();
+      renderChatStream();
+      showMonoToast('Дизайн сброшен к стандарту White & Black');
+    }
+
+    // =========================================================================
+    // 8. TAB NAVIGATION
+    // =========================================================================
+    function switchAppTab(tabKey) {
+      state.activeTab = tabKey;
+
+      const views = {
+        chat: document.getElementById('view-chat'),
+        workouts: document.getElementById('view-workouts'),
+        nutrition: document.getElementById('view-nutrition')
+      };
+
+      Object.keys(views).forEach(key => {
+        const el = views[key];
+        if (!el) return;
+        if (key === tabKey) {
+          el.classList.remove('hidden');
+          el.style.display = key === 'chat' ? 'flex' : 'block';
+        } else {
+          el.classList.add('hidden');
+          el.style.display = 'none';
+        }
+      });
+
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-tab') === tabKey;
+        if (isCurrent) {
+          btn.classList.add('bg-[#09090B]', 'text-white');
+          btn.classList.remove('text-[#71717A]');
+        } else {
+          btn.classList.remove('bg-[#09090B]', 'text-white');
+          btn.classList.add('text-[#71717A]');
+        }
+      });
+
+      if (tabKey === 'workouts') renderWorkoutsView();
+      if (tabKey === 'nutrition') renderNutritionView();
+      if (tabKey === 'chat') scrollChatToBottom();
+    }
+
+    function switchNutriSubTab(subKey) {
+      state.activeSubTab = subKey;
+
+      const subviews = {
+        diary: document.getElementById('subview-diary'),
+        directory: document.getElementById('subview-directory'),
+        notes: document.getElementById('subview-notes')
+      };
+
+      Object.keys(subviews).forEach(key => {
+        const el = subviews[key];
+        if (!el) return;
+        if (key === subKey) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      document.querySelectorAll('.nutri-sub-pill').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-sub') === subKey;
+        if (isCurrent) {
+          btn.classList.add('bg-[#09090B]', 'text-white');
+          btn.classList.remove('text-[#71717A]');
+        } else {
+          btn.classList.remove('bg-[#09090B]', 'text-white');
+          btn.classList.add('text-[#71717A]');
+        }
+      });
+
       if (subKey === 'directory') renderFoodDirectory();
       if (subKey === 'notes') renderNotesSubView();
     }
 
-    function toggleAttachPopup() {
-      const attach = document.getElementById('attachPopup');
-      if (attach) attach.classList.toggle('hidden');
+    // =========================================================================
+    // 9. GEMINI API CLIENT WITH TIMEOUT, MODEL SELECTION & RETRY
+    // =========================================================================
+    function buildGeminiModelsList() {
+      const mode = localStorage.getItem(STORE.MODEL_MODE) || 'pro_vision';
+      if (mode === 'flash_fast') {
+        return ['gemini-3-flash-preview', 'gemini-2.5-flash'];
+      }
+      return ['gemini-2.5-pro', 'gemini-3-flash-preview', 'gemini-2.5-flash'];
     }
 
-    function closeChatPopups() {
-      const attach = document.getElementById('attachPopup');
-      if (attach) attach.classList.add('hidden');
+    async function callGeminiAPI({ parts, systemInstruction, responseSchema = null, timeoutMs = 40000 }) {
+      const apiKey = (localStorage.getItem(STORE.API_KEY) || '').trim();
+      const models = buildGeminiModelsList();
+      let lastError = null;
+
+      for (let mIdx = 0; mIdx < models.length; mIdx++) {
+        const model = models[mIdx];
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        const payload = {
+          contents: [{ role: 'user', parts }]
+        };
+
+        if (systemInstruction) {
+          payload.systemInstruction = {
+            parts: [{ text: systemInstruction }]
+          };
+        }
+
+        if (responseSchema) {
+          payload.generationConfig = {
+            responseMimeType: 'application/json',
+            responseSchema
+          };
+        }
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+          try {
+            const response = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+              signal: controller.signal
+            });
+            clearTimeout(timer);
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+              const errMsg = data?.error?.message || `HTTP ${response.status}`;
+              const err = new Error(errMsg);
+              err.status = response.status;
+              throw err;
+            }
+
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) {
+              throw new Error('Пустой ответ от модели ИИ');
+            }
+            return text;
+          } catch (err) {
+            clearTimeout(timer);
+            lastError = err;
+
+            const msg = String(err?.message || '').toLowerCase();
+            if (msg.includes('api key not valid') || msg.includes('api_key_invalid') || (err.status === 400 && msg.includes('key'))) {
+              const keyErr = new Error('NO_API_KEY');
+              throw keyErr;
+            }
+
+            if (err.status === 429 || err.status === 503) {
+              await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
+              continue;
+            }
+            break;
+          }
+        }
+      }
+
+      if (!apiKey) {
+        throw new Error('NO_API_KEY');
+      }
+      throw lastError || new Error('Ошибка соединения с ИИ');
+    }
+
+    // =========================================================================
+    // 10. MULTIMODAL CHAT, FILE UPLOADS & ADMIN MODE
+    // =========================================================================
+    function toggleAttachPopup() {
+      const popup = document.getElementById('attachPopup');
+      if (popup) popup.classList.toggle('hidden');
+    }
+
+    function triggerFileInput(inputId) {
+      const popup = document.getElementById('attachPopup');
+      if (popup) popup.classList.add('hidden');
+      const inp = document.getElementById(inputId);
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
     }
 
     function handleComposerResize(el) {
-// ... existing code ... -->
-      if (!userText && attachments.length === 0) return;
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 112) + 'px';
+    }
 
-      if (/^\/clear\s*$/i.test(userText) && attachments.length === 0) {
+    function handleComposerKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey && window.innerWidth >= 640) {
+        e.preventDefault();
+        submitChatMessage(e);
+      }
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1400;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+            const base64 = dataUrl.split(',')[1];
+            resolve({
+              name: file.name || 'photo.jpg',
+              kind: 'image',
+              mimeType: 'image/jpeg',
+              base64,
+              previewUrl: dataUrl
+            });
+          };
+          img.onerror = () => reject(new Error('Не удалось обработать изображение'));
+          img.src = reader.result;
+        };
+        reader.onerror = () => reject(new Error('Ошибка чтения файла'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function readDocumentFile(file) {
+      return new Promise((resolve, reject) => {
+        const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (isPdf) {
+            const dataUrl = reader.result;
+            resolve({
+              name: file.name,
+              kind: 'file',
+              mimeType: 'application/pdf',
+              base64: dataUrl.split(',')[1],
+              textContent: null
+            });
+          } else {
+            resolve({
+              name: file.name,
+              kind: 'file',
+              mimeType: 'text/plain',
+              base64: null,
+              textContent: String(reader.result || '').slice(0, 24000)
+            });
+          }
+        };
+        reader.onerror = () => reject(new Error('Ошибка чтения документа'));
+        if (isPdf) reader.readAsDataURL(file);
+        else reader.readAsText(file);
+      });
+    }
+
+    async function processIncomingFiles(fileList, forcedKind = null) {
+      const files = Array.from(fileList || []);
+      if (files.length === 0) return;
+
+      for (const file of files) {
+        try {
+          const isImg = forcedKind === 'image' || (file.type && file.type.startsWith('image/'));
+          const item = isImg ? await compressImageFile(file) : await readDocumentFile(file);
+          state.queuedAttachments.push(item);
+        } catch (err) {
+          showMonoToast(err.message || 'Не удалось прикрепить файл');
+        }
+      }
+      renderQueuedAttachments();
+    }
+
+    function removeQueuedAttachment(idx) {
+      state.queuedAttachments.splice(idx, 1);
+      renderQueuedAttachments();
+    }
+
+    function renderQueuedAttachments() {
+      const bar = document.getElementById('queuedAttachmentsBar');
+      if (!bar) return;
+
+      if (state.queuedAttachments.length === 0) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      bar.innerHTML = state.queuedAttachments.map((att, idx) => `
+        <div class="shrink-0 flex items-center gap-2 bg-white border border-[#09090B] rounded-xl px-2.5 py-1.5">
+          ${att.kind === 'image' && att.previewUrl
+            ? `<img src="${att.previewUrl}" alt="" class="w-7 h-7 rounded-lg object-cover border border-[#E4E4E7]" />`
+            : `<span class="w-7 h-7 rounded-lg bg-[#09090B] text-white flex items-center justify-center font-mono-num text-[10px] font-bold">DOC</span>`
+          }
+          <span class="text-[11px] font-semibold text-[#09090B] max-w-[110px] truncate">${escapeHTML(att.name)}</span>
+          <button type="button" onclick="removeQueuedAttachment(${idx})" class="w-5 h-5 rounded-md bg-[#F5F5F7] hover:bg-[#09090B] hover:text-white text-[10px] font-bold flex items-center justify-center">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function setChatGeneratingStatus(busy) {
+      state.isGenerating = busy;
+      const dot = document.getElementById('aiStatusDot');
+      const label = document.getElementById('aiStatusLabel');
+      const sendBtn = document.getElementById('chatComposerSendBtn');
+
+      if (dot) {
+        if (busy) dot.classList.add('animate-ping');
+        else dot.classList.remove('animate-ping');
+      }
+      if (label) {
+        if (busy) {
+          label.textContent = 'печатает...';
+        } else {
+          label.textContent = state.isAdminMode
+            ? 'Режим архитектора (//admin)'
+            : (state.appConfig.appSubtitle || 'ИИ-тренер готов');
+        }
+      }
+      if (sendBtn) {
+        sendBtn.disabled = busy;
+      }
+    }
+
+    function scrollChatToBottom() {
+      const stream = document.getElementById('chatMessagesStream');
+      if (stream) {
+        requestAnimationFrame(() => {
+          stream.scrollTop = stream.scrollHeight;
+        });
+      }
+    }
+
+    function renderChatStream() {
+      const stream = document.getElementById('chatMessagesStream');
+      if (!stream) return;
+
+      const botName = escapeHTML(state.appConfig.botName || 'MONOLITH COACH');
+
+      let html = state.messages.map(msg => {
+        if (msg.role === 'user') {
+          const imgs = (msg.attachments || []).filter(a => a.kind === 'image' && a.previewUrl);
+          const docs = (msg.attachments || []).filter(a => a.kind === 'file');
+
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[84%] rounded-2xl rounded-br-sm bg-[#09090B] text-white px-3.5 py-2.5 shadow-xs space-y-2">
+                ${imgs.length > 0 ? `
+                  <div class="grid ${imgs.length > 1 ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5">
+                    ${imgs.map(im => `<img src="${im.previewUrl}" onclick="openLightbox('${im.previewUrl}')" alt="Фото" class="w-full max-h-52 object-cover rounded-xl border border-white/15 cursor-pointer" />`).join('')}
+                  </div>
+                ` : ''}
+                ${docs.length > 0 ? `
+                  <div class="flex flex-wrap gap-1.5">
+                    ${docs.map(d => `<span class="font-mono-num text-[10px] px-2 py-1 rounded-lg bg-white/15 text-white">📄 ${escapeHTML(d.name)}</span>`).join('')}
+                  </div>
+                ` : ''}
+                ${msg.text ? `<div class="text-[13.5px] leading-relaxed break-words">${escapeHTML(msg.text).replace(/\n/g, '<br />')}</div>` : ''}
+                <div class="font-mono-num text-[10px] text-[#A1A1AA] text-right">${escapeHTML(msg.time || '')}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        // Bot message
+        const hasWorkout = msg.workoutPayload && Array.isArray(msg.workoutPayload.days) && msg.workoutPayload.days.length > 0;
+        const hasFood = msg.foodPayload && typeof msg.foodPayload.kcal === 'number' && msg.foodPayload.kcal > 0;
+        const canSaveNote = msg.id !== 'msg_welcome_0' && !msg.missingKey;
+
+        return `
+          <div class="flex justify-start">
+            <div class="max-w-[88%] rounded-2xl rounded-bl-sm bg-white border-[1.5px] border-[#E4E4E7] text-[#09090B] px-3.5 py-3 shadow-xs space-y-2.5">
+              <div class="flex items-center justify-between gap-3">
+                <span class="font-mono-num text-[10px] font-bold tracking-wider text-[#71717A]">${botName}</span>
+                <span class="font-mono-num text-[10px] text-[#A1A1AA]">${escapeHTML(msg.time || '')}</span>
+              </div>
+
+              <div class="text-[13.5px] leading-relaxed text-[#09090B] break-words">
+                ${formatRichText(msg.text)}
+              </div>
+
+              ${msg.missingKey ? `
+                <button type="button" onclick="openSettingsModal()" class="btn-ai-ticket">
+                  <div>
+                    <div class="text-xs font-extrabold text-[#09090B]">⚙ Ввести Gemini API ключ</div>
+                    <div class="text-[10px] text-[#71717A]">Бесплатный ключ из Google AI Studio (aistudio.google.com)</div>
+                  </div>
+                  <span class="font-mono-num text-xs font-bold px-2 py-1 rounded-lg bg-[#09090B] text-white">→</span>
+                </button>
+              ` : ''}
+
+              ${hasWorkout ? `
+                <button type="button" onclick="applyWorkoutPayloadFromMessage('${msg.id}')" class="btn-ai-ticket">
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold text-[#09090B] truncate">📥 Применить программу в Тренировки</div>
+                    <div class="font-mono-num text-[10px] text-[#71717A]">Дней в плане: ${msg.workoutPayload.days.length}</div>
+                  </div>
+                  <span class="font-mono-num text-xs font-bold px-2 py-1 rounded-lg bg-[#09090B] text-white shrink-0">OK</span>
+                </button>
+              ` : ''}
+
+              ${hasFood ? `
+                <button type="button" onclick="applyFoodPayloadFromMessage('${msg.id}')" class="btn-ai-ticket">
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold text-[#09090B] truncate">+ Записать в КБЖУ дня (${escapeHTML(msg.foodPayload.name || 'Блюдо')})</div>
+                    <div class="font-mono-num text-[10px] text-[#71717A]">${Math.round(msg.foodPayload.kcal)} ккал • Б:${Math.round(msg.foodPayload.protein)} Ж:${Math.round(msg.foodPayload.fats)} У:${Math.round(msg.foodPayload.carbs)}</div>
+                  </div>
+                  <span class="font-mono-num text-xs font-bold px-2 py-1 rounded-lg bg-[#09090B] text-white shrink-0">+</span>
+                </button>
+              ` : ''}
+
+              ${canSaveNote ? `
+                <div class="pt-1 flex justify-end">
+                  <button type="button" onclick="saveMessageToDailyNote('${msg.id}')" class="text-[10px] font-bold text-[#71717A] hover:text-[#09090B] transition-colors">
+                    📝 В заметки дня
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (state.isGenerating) {
+        html += `
+          <div class="flex justify-start">
+            <div class="rounded-2xl rounded-bl-sm bg-white border-[1.5px] border-[#E4E4E7] px-4 py-3 flex items-center gap-1.5">
+              <span class="mono-dot w-2 h-2 rounded-full bg-[#09090B]"></span>
+              <span class="mono-dot w-2 h-2 rounded-full bg-[#09090B]"></span>
+              <span class="mono-dot w-2 h-2 rounded-full bg-[#09090B]"></span>
+            </div>
+          </div>
+        `;
+      }
+
+      stream.innerHTML = html;
+      scrollChatToBottom();
+    }
+
+    function applyAdminPatch(patch) {
+      if (!patch || typeof patch !== 'object') return;
+      const cfg = state.appConfig;
+
+      if (typeof patch.appTitle === 'string' && patch.appTitle.trim()) cfg.appTitle = patch.appTitle.trim();
+      if (typeof patch.botName === 'string' && patch.botName.trim()) cfg.botName = patch.botName.trim();
+      if (typeof patch.appSubtitle === 'string' && patch.appSubtitle.trim()) cfg.appSubtitle = patch.appSubtitle.trim();
+      if (typeof patch.fontScale === 'number' && patch.fontScale >= 0.75 && patch.fontScale <= 1.4) {
+        cfg.fontScale = patch.fontScale;
+      }
+      if (typeof patch.buttonStyle === 'string') cfg.buttonStyle = patch.buttonStyle;
+
+      if (patch.fonts && typeof patch.fonts === 'object') {
+        if (patch.fonts.sans) cfg.fonts.sans = patch.fonts.sans;
+        if (patch.fonts.display) cfg.fonts.display = patch.fonts.display;
+        if (patch.fonts.mono) cfg.fonts.mono = patch.fonts.mono;
+      }
+
+      if (patch.colors && typeof patch.colors === 'object') {
+        Object.keys(cfg.colors).forEach(k => {
+          if (typeof patch.colors[k] === 'string' && patch.colors[k].trim()) {
+            cfg.colors[k] = patch.colors[k].trim();
+          }
+        });
+      }
+
+      if (patch.borderRadius && typeof patch.borderRadius === 'object') {
+        if (patch.borderRadius.card) cfg.borderRadius.card = patch.borderRadius.card;
+        if (patch.borderRadius.btn) cfg.borderRadius.btn = patch.borderRadius.btn;
+      }
+
+      if (typeof patch.customCss === 'string') cfg.customCss = patch.customCss;
+      if (typeof patch.customHtml === 'string') cfg.customHtml = patch.customHtml;
+      if (typeof patch.customJs === 'string') cfg.customJs = patch.customJs;
+
+      if (patch.goals && typeof patch.goals === 'object') {
+        if (typeof patch.goals.kcal === 'number') state.goals.kcal = patch.goals.kcal;
+        if (typeof patch.goals.protein === 'number') state.goals.protein = patch.goals.protein;
+        if (typeof patch.goals.fats === 'number') state.goals.fats = patch.goals.fats;
+        if (typeof patch.goals.carbs === 'number') state.goals.carbs = patch.goals.carbs;
+        saveGoals();
+      }
+
+      if (patch.workouts && Array.isArray(patch.workouts.days) && patch.workouts.days.length > 0) {
+        state.workouts = normalizeWorkoutDays(patch.workouts.days);
+        state.activeWorkoutDayId = state.workouts[0]?.id || null;
+        saveWorkouts();
+      }
+
+      saveAppConfig();
+      applyAppConfigToDOM();
+    }
+
+    async function submitChatMessage(e) {
+      if (e) e.preventDefault();
+      if (state.isGenerating) return;
+
+      const input = document.getElementById('chatComposerInput');
+      const popup = document.getElementById('attachPopup');
+      if (popup) popup.classList.add('hidden');
+
+      const rawText = (input ? input.value : '').trim();
+      const attachments = [...state.queuedAttachments];
+
+      if (!rawText && attachments.length === 0) return;
+
+      // Clear chat command
+      if (/^\/clear\s*$/i.test(rawText) && attachments.length === 0) {
         input.value = '';
         input.style.height = 'auto';
         state.messages = [
@@ -1398,10 +2153,1742 @@
         return;
       }
 
-      if (/^\/\/(?:exit|user)\s*$/i.test(userText) && attachments.length === 0) {
-// ... existing code ... -->
-          sysPrompt = [
+      // Exit //admin mode
+      if (/^\/\/(?:exit|user)\s*$/i.test(rawText) && attachments.length === 0) {
+        input.value = '';
+        input.style.height = 'auto';
+        exitAdminMode();
+        return;
+      }
+
+      // Enter //admin mode
+      let effectiveText = rawText;
+      if (/^\/\/admin\b/i.test(rawText)) {
+        enterAdminMode();
+        const rest = rawText.replace(/^\/\/admin\b/i, '').trim();
+        if (!rest && attachments.length === 0) {
+          input.value = '';
+          input.style.height = 'auto';
+          state.messages.push({
+            id: 'msg_' + Date.now(),
+            role: 'bot',
+            text: '**[ADMIN MODE // LIVE EDIT]** активирован.\n\nТеперь я слушаюсь тебя как архитектор приложения. Напиши любую правку:\n• **Шрифт и размер:** *«Поставь шрифт Montserrat и увеличь текст на 10%»*\n• **Дизайн и цвета:** *«Сделай темную тему с изумрудным акцентом»* или *«Верни стандартный белый дизайн»*\n• **Кнопки и скругления:** *«Сделай все кнопки круглыми (`pill`) или плоскими (`flat`)»*\n• **Программа и КБЖУ:** *«Добавь в понедельник 5 подходов жима лежа 90 кг»* или *«Поставь цель 3000 ккал»*\n\nЧтобы вернуться в обычный режим тренера, напиши `//exit`.',
+            time: getTimeHHMM()
+          });
+          saveChat();
+          renderChatStream();
+          return;
+        }
+        effectiveText = rest;
+      }
+
+      // Append user message
+      state.messages.push({
+        id: 'msg_u_' + Date.now(),
+        role: 'user',
+        text: rawText,
+        time: getTimeHHMM(),
+        attachments
+      });
+
+      if (input) {
+        input.value = '';
+        input.style.height = 'auto';
+      }
+      state.queuedAttachments = [];
+      renderQueuedAttachments();
+      saveChat();
+      setChatGeneratingStatus(true);
+      renderChatStream();
+
+      try {
+        // Build conversation context (last 10 messages)
+        const historyText = state.messages
+          .slice(-10)
+          .map(m => `${m.role === 'user' ? 'Пользователь' : 'Ассистент'}: ${m.text || '[вложение]'}`)
+          .join('\n');
+
+        const parts = [];
+        for (const att of attachments) {
+          if (att.kind === 'image' && att.base64) {
+            parts.push({
+              inlineData: {
+                mimeType: att.mimeType || 'image/jpeg',
+                data: att.base64
+              }
+            });
+          } else if (att.kind === 'file') {
+            if (att.base64) {
+              parts.push({
+                inlineData: {
+                  mimeType: att.mimeType || 'application/pdf',
+                  data: att.base64
+                }
+              });
+            } else if (att.textContent) {
+              parts.push({
+                text: `[Прикрепленный документ "${att.name}"]:\n${att.textContent}`
+              });
+            }
+          }
+        }
+
+        const hasImages = attachments.some(a => a.kind === 'image');
+
+        if (state.isAdminMode) {
+          const adminPrompt = [
+            'Ты — главный архитектор и UI/UX-разработчик приложения MONOLITH // AI в режиме //admin.',
+            'Пользователь дает команды по изменению дизайна, шрифтов, кнопок, цветов, брендинга, целей КБЖУ или программы тренировок.',
+            'Ответь строго валидным JSON со следующей структурой:',
+            '{ "reply": "Краткое подтверждение на русском языке", "patch": { ...только измененные поля... } }',
+            'Доступные поля в patch:',
+            '- appTitle (string), botName (string), appSubtitle (string)',
+            '- fontScale (number, напр. 0.9 - 1.25)',
+            '- fonts: { sans: "Название Google Font", display: "Название Google Font", mono: "JetBrains Mono" }',
+            '- colors: { bgPage, bgCard, bgSubtle, textMain, textMuted, accent, accentFg, borderColor } (HEX цвета)',
+            '- borderRadius: { card: "16px", btn: "16px" }',
+            '- buttonStyle: "solid-shadow" | "flat" | "outline" | "pill"',
+            '- customCss (string — дополнительный CSS)',
+            '- customHtml (string — HTML виджет в верхнюю панель)',
+            '- goals: { kcal, protein, fats, carbs }',
+            '- workouts: { days: [ { title: "День 1", exercises: [ { name, sets, reps, weight, notes } ] } ] }',
+            `Текущая конфигурация: ${JSON.stringify(state.appConfig)}`,
+            `Текущие тренировки: ${JSON.stringify(state.workouts)}`,
+            `Контекст диалога:\n${historyText}`,
+            `Текущий запрос администратора: ${effectiveText}`
+          ].join('\n');
+
+          parts.push({ text: adminPrompt });
+
+          const rawJson = await callGeminiAPI({
+            parts,
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                reply: { type: 'STRING' },
+                patch: {
+                  type: 'OBJECT',
+                  properties: {
+                    appTitle: { type: 'STRING' },
+                    botName: { type: 'STRING' },
+                    appSubtitle: { type: 'STRING' },
+                    fontScale: { type: 'NUMBER' },
+                    buttonStyle: { type: 'STRING' },
+                    customCss: { type: 'STRING' },
+                    customHtml: { type: 'STRING' },
+                    fonts: {
+                      type: 'OBJECT',
+                      properties: {
+                        sans: { type: 'STRING' },
+                        display: { type: 'STRING' },
+                        mono: { type: 'STRING' }
+                      }
+                    },
+                    colors: {
+                      type: 'OBJECT',
+                      properties: {
+                        bgPage: { type: 'STRING' },
+                        bgCard: { type: 'STRING' },
+                        bgSubtle: { type: 'STRING' },
+                        textMain: { type: 'STRING' },
+                        textMuted: { type: 'STRING' },
+                        accent: { type: 'STRING' },
+                        accentFg: { type: 'STRING' },
+                        borderColor: { type: 'STRING' }
+                      }
+                    },
+                    borderRadius: {
+                      type: 'OBJECT',
+                      properties: {
+                        card: { type: 'STRING' },
+                        btn: { type: 'STRING' }
+                      }
+                    },
+                    goals: {
+                      type: 'OBJECT',
+                      properties: {
+                        kcal: { type: 'NUMBER' },
+                        protein: { type: 'NUMBER' },
+                        fats: { type: 'NUMBER' },
+                        carbs: { type: 'NUMBER' }
+                      }
+                    },
+                    workouts: {
+                      type: 'OBJECT',
+                      properties: {
+                        days: {
+                          type: 'ARRAY',
+                          items: {
+                            type: 'OBJECT',
+                            properties: {
+                              title: { type: 'STRING' },
+                              exercises: {
+                                type: 'ARRAY',
+                                items: {
+                                  type: 'OBJECT',
+                                  properties: {
+                                    name: { type: 'STRING' },
+                                    sets: { type: 'STRING' },
+                                    reps: { type: 'STRING' },
+                                    weight: { type: 'NUMBER' },
+                                    notes: { type: 'STRING' }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              required: ['reply']
+            },
+            timeoutMs: 40000
+          });
+
+          const parsed = JSON.parse(rawJson);
+          if (parsed.patch) applyAdminPatch(parsed.patch);
+
+          state.messages.push({
+            id: 'msg_b_' + Date.now(),
+            role: 'bot',
+            text: parsed.reply || 'Правки применены.',
+            time: getTimeHHMM()
+          });
+        } else {
+          // Standard AI Coach & Nutritionist mode
+          const sysPrompt = [
             'Ты — элитный персональный тренер по силовым тренировкам и спортивный нутрициолог в приложении MONOLITH // AI.',
-            'Сам определяй намерение пользователя по контексту диалога, текста или вложений — без специальных команд.',
-            'Отвечай четко, структурированно, без лишней воды, на русском языке.',
-// ... existing code ... -->
+            'Определяй намерение пользователя естественно по контексту переписки, тексту или прикрепленным фото/файлам.',
+            'ВАЖНОЕ ПРАВИЛО ПО ТРЕНИРОВКАМ:',
+            'Если пользователь просит составить программу тренировок, но ЕЩЕ НЕ уточнил ключевые параметры (какую цель преследует, какие мышечные группы в приоритете, сколько дней в неделю и в какие дни готов заниматься, где тренируется — зал или дом, есть ли травмы/ограничения), НЕ придумывай программу наугад!',
+            'Вместо этого сначала задай 3–4 коротких, четких вопроса списком (что именно хочет тренировать, когда и сколько раз в неделю, доступный инвентарь/зал, ограничения), и оставь workoutPayload пустым (null).',
+            'Когда пользователь уже ответил на вопросы или сам сразу указал детали (например, "составь сплит на 3 дня в зале с акцентом на грудь"), составь продуманную программу и заполни workoutPayload.',
+            'ВАЖНОЕ ПРАВИЛО ПО ФОТО ЕДЫ И КБЖУ:',
+            'Если прикреплено фото блюда, упаковки/этикетки или описан прием пищи: внимательно оцени размер порции (по посуде, столовым приборам или этикетке), разбей на ингредиенты в граммах, учти скрытые масла и соусы, распиши подробный разбор в reply и обязательно заполни объект foodPayload с итоговыми цифрами.',
+            'Отвечай строго валидным JSON по схеме: { "reply": "текст ответа с **жирным** выделением и списками", "workoutPayload": null или { "days": [...] }, "foodPayload": null или { "name": "...", "kcal": 0, "protein": 0, "fats": 0, "carbs": 0 } }.'
+          ].join('\n');
+
+          const todayEntries = state.nutritionByDate[state.activeDateKey] || [];
+          const eaten = todayEntries.reduce((acc, it) => ({
+            kcal: acc.kcal + (Number(it.kcal) || 0),
+            protein: acc.protein + (Number(it.protein) || 0),
+            fats: acc.fats + (Number(it.fats) || 0),
+            carbs: acc.carbs + (Number(it.carbs) || 0)
+          }), { kcal: 0, protein: 0, fats: 0, carbs: 0 });
+
+          const contextBlock = [
+            `Текущие цели КБЖУ: ${state.goals.kcal} ккал (Б:${state.goals.protein}г, Ж:${state.goals.fats}г, У:${state.goals.carbs}г).`,
+            `Съедено сегодня (${state.activeDateKey}): ${Math.round(eaten.kcal)} ккал (Б:${Math.round(eaten.protein)}г, Ж:${Math.round(eaten.fats)}г, У:${Math.round(eaten.carbs)}г).`,
+            state.workouts.length > 0
+              ? `Текущая программа тренировок: ${JSON.stringify(state.workouts)}`
+              : 'Текущая программа тренировок: пока не задана.',
+            `История переписки:\n${historyText}`,
+            effectiveText ? `Новое сообщение пользователя: ${effectiveText}` : 'Пользователь прикрепил вложение без текста — проанализируй его.'
+          ].join('\n');
+
+          parts.push({ text: contextBlock });
+
+          const rawJson = await callGeminiAPI({
+            parts,
+            systemInstruction: sysPrompt,
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                reply: { type: 'STRING' },
+                workoutPayload: {
+                  type: 'OBJECT',
+                  nullable: true,
+                  properties: {
+                    days: {
+                      type: 'ARRAY',
+                      items: {
+                        type: 'OBJECT',
+                        properties: {
+                          title: { type: 'STRING' },
+                          exercises: {
+                            type: 'ARRAY',
+                            items: {
+                              type: 'OBJECT',
+                              properties: {
+                                name: { type: 'STRING' },
+                                sets: { type: 'STRING' },
+                                reps: { type: 'STRING' },
+                                weight: { type: 'NUMBER' },
+                                notes: { type: 'STRING' }
+                              },
+                              required: ['name', 'sets', 'reps', 'weight']
+                            }
+                          }
+                        },
+                        required: ['title', 'exercises']
+                      }
+                    }
+                  }
+                },
+                foodPayload: {
+                  type: 'OBJECT',
+                  nullable: true,
+                  properties: {
+                    name: { type: 'STRING' },
+                    kcal: { type: 'NUMBER' },
+                    protein: { type: 'NUMBER' },
+                    fats: { type: 'NUMBER' },
+                    carbs: { type: 'NUMBER' }
+                  },
+                  required: ['name', 'kcal', 'protein', 'fats', 'carbs']
+                }
+              },
+              required: ['reply']
+            },
+            timeoutMs: hasImages ? 50000 : 35000
+          });
+
+          const parsed = JSON.parse(rawJson);
+          state.messages.push({
+            id: 'msg_b_' + Date.now(),
+            role: 'bot',
+            text: parsed.reply || 'Готово.',
+            time: getTimeHHMM(),
+            workoutPayload: parsed.workoutPayload || null,
+            foodPayload: parsed.foodPayload || null
+          });
+        }
+      } catch (err) {
+        const isMissingKey = err && err.message === 'NO_API_KEY';
+        state.messages.push({
+          id: 'msg_err_' + Date.now(),
+          role: 'bot',
+          text: isMissingKey
+            ? 'Для работы ИИ на телефоне нужен бесплатный ключ **Gemini API**.\n\n1. Открой **aistudio.google.com** под своим Google-аккаунтом и нажми **Create API key**.\n2. Нажми кнопку ниже или значок **`⚙`** в правом верхнем углу и вставь ключ (он сохранится в памяти телефона).'
+            : `Не удалось получить ответ от ИИ (${err?.message || 'проверьте интернет или API-ключ'}). Попробуйте отправить запрос еще раз.`,
+          time: getTimeHHMM(),
+          missingKey: isMissingKey
+        });
+      } finally {
+        setChatGeneratingStatus(false);
+        saveChat();
+        renderChatStream();
+      }
+    }
+
+    function normalizeWorkoutDays(rawDays) {
+      return (rawDays || []).map((day, dIdx) => ({
+        id: 'day_' + Date.now() + '_' + dIdx + '_' + Math.random().toString(36).slice(2, 6),
+        title: String(day.title || `День ${dIdx + 1}`),
+        exercises: (day.exercises || []).map((ex, eIdx) => ({
+          id: 'ex_' + Date.now() + '_' + dIdx + '_' + eIdx + '_' + Math.random().toString(36).slice(2, 6),
+          name: String(ex.name || 'Упражнение'),
+          sets: String(ex.sets || '3'),
+          reps: String(ex.reps || '10'),
+          weight: Number(ex.weight) || 0,
+          notes: String(ex.notes || ''),
+          done: false
+        }))
+      }));
+    }
+
+    function applyWorkoutPayloadFromMessage(msgId) {
+      const msg = state.messages.find(m => m.id === msgId);
+      if (!msg || !msg.workoutPayload || !Array.isArray(msg.workoutPayload.days)) return;
+
+      const prevBackup = JSON.parse(JSON.stringify(state.workouts));
+      state.workouts = normalizeWorkoutDays(msg.workoutPayload.days);
+      state.activeWorkoutDayId = state.workouts[0]?.id || null;
+      saveWorkouts();
+      switchAppTab('workouts');
+      showMonoToast('Программа добавлена в раздел «Тренировки»', () => {
+        state.workouts = prevBackup;
+        state.activeWorkoutDayId = state.workouts[0]?.id || null;
+        saveWorkouts();
+        renderWorkoutsView();
+      });
+    }
+
+    function applyFoodPayloadFromMessage(msgId) {
+      const msg = state.messages.find(m => m.id === msgId);
+      if (!msg || !msg.foodPayload) return;
+      const f = msg.foodPayload;
+      addMealEntryToDate(state.activeDateKey, {
+        name: f.name || 'Блюдо из чата ИИ',
+        kcal: Math.round(Number(f.kcal) || 0),
+        protein: Math.round((Number(f.protein) || 0) * 10) / 10,
+        fats: Math.round((Number(f.fats) || 0) * 10) / 10,
+        carbs: Math.round((Number(f.carbs) || 0) * 10) / 10
+      });
+      showMonoToast(`Записано: ${f.name} (${Math.round(f.kcal)} ккал)`);
+    }
+
+    function saveMessageToDailyNote(msgId) {
+      const msg = state.messages.find(m => m.id === msgId);
+      if (!msg) return;
+      const dateKey = state.activeDateKey;
+      const existing = state.notesByDate[dateKey] || { weight: '', sleep: '', mood: '', text: '' };
+      const cleanText = String(msg.text || '').replace(/\*\*/g, '');
+      existing.text = existing.text ? `${existing.text}\n\n[ИИ]: ${cleanText}` : `[ИИ]: ${cleanText}`;
+      state.notesByDate[dateKey] = existing;
+      saveNotes();
+      showMonoToast(`Сохранено в заметки за ${formatHumanDate(dateKey)}`);
+    }
+
+    // =========================================================================
+    // 11. WORKOUTS TAB & REST TIMER
+    // =========================================================================
+    function formatTimerSeconds(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function playRestTimerBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    function updateRestTimerUI() {
+      const clock = document.getElementById('restTimerClock');
+      const icon = document.getElementById('restTimerIcon');
+      const label = document.getElementById('restTimerLabel');
+
+      if (clock) clock.textContent = formatTimerSeconds(state.timer.remainingSec);
+      if (icon) icon.textContent = state.timer.isRunning ? '❚❚' : '▶';
+      if (label) label.textContent = state.timer.isRunning ? 'Пауза' : 'Старт';
+
+      document.querySelectorAll('.timer-preset-btn').forEach(btn => {
+        const sec = Number(btn.getAttribute('data-sec'));
+        if (sec === state.timer.presetSec) {
+          btn.classList.add('bg-white', 'text-[#09090B]');
+          btn.classList.remove('bg-[#18181B]', 'text-[#A1A1AA]');
+        } else {
+          btn.classList.remove('bg-white', 'text-[#09090B]');
+          btn.classList.add('bg-[#18181B]', 'text-[#A1A1AA]');
+        }
+      });
+    }
+
+    function toggleRestTimer() {
+      if (state.timer.isRunning) {
+        clearInterval(state.timer.intervalId);
+        state.timer.intervalId = null;
+        state.timer.isRunning = false;
+        updateRestTimerUI();
+        return;
+      }
+
+      if (state.timer.remainingSec <= 0) {
+        state.timer.remainingSec = state.timer.presetSec;
+      }
+
+      state.timer.isRunning = true;
+      updateRestTimerUI();
+
+      state.timer.intervalId = setInterval(() => {
+        state.timer.remainingSec -= 1;
+        if (state.timer.remainingSec <= 0) {
+          state.timer.remainingSec = 0;
+          clearInterval(state.timer.intervalId);
+          state.timer.intervalId = null;
+          state.timer.isRunning = false;
+          playRestTimerBeep();
+          const card = document.getElementById('restTimerCard');
+          if (card) {
+            card.classList.remove('timer-finished-pulse');
+            void card.offsetWidth;
+            card.classList.add('timer-finished-pulse');
+          }
+          showMonoToast('Время отдыха вышло — следующий подход!');
+        }
+        updateRestTimerUI();
+      }, 1000);
+    }
+
+    function resetRestTimer() {
+      if (state.timer.intervalId) {
+        clearInterval(state.timer.intervalId);
+        state.timer.intervalId = null;
+      }
+      state.timer.isRunning = false;
+      state.timer.remainingSec = state.timer.presetSec;
+      updateRestTimerUI();
+    }
+
+    function setTimerPreset(sec) {
+      state.timer.presetSec = sec;
+      resetRestTimer();
+    }
+
+    function openChatWithPlanPrompt() {
+      switchAppTab('chat');
+      const input = document.getElementById('chatComposerInput');
+      if (input) {
+        input.value = 'Составь для меня персональную программу тренировок';
+        handleComposerResize(input);
+      }
+      submitChatMessage();
+    }
+
+    function openChatToRefineCurrentDay() {
+      const day = state.workouts.find(d => d.id === state.activeWorkoutDayId);
+      switchAppTab('chat');
+      const input = document.getElementById('chatComposerInput');
+      if (input) {
+        input.value = day
+          ? `Скорректируй тренировку «${day.title}»: `
+          : 'Скорректируй мою программу тренировок: ';
+        input.focus();
+        handleComposerResize(input);
+      }
+    }
+
+    function openNewDayModalForm() {
+      const form = document.getElementById('newDayInlineForm');
+      if (form) {
+        form.classList.remove('hidden');
+        const inp = document.getElementById('newDayTitleInput');
+        if (inp) inp.focus();
+      }
+    }
+
+    function closeNewDayModalForm() {
+      const form = document.getElementById('newDayInlineForm');
+      if (form) form.classList.add('hidden');
+    }
+
+    function createWorkoutDay(e) {
+      if (e) e.preventDefault();
+      const inp = document.getElementById('newDayTitleInput');
+      const title = (inp ? inp.value : '').trim();
+      if (!title) return;
+
+      const newDay = {
+        id: 'day_' + Date.now(),
+        title,
+        exercises: []
+      };
+      state.workouts.push(newDay);
+      state.activeWorkoutDayId = newDay.id;
+      if (inp) inp.value = '';
+      closeNewDayModalForm();
+      saveWorkouts();
+      renderWorkoutsView();
+      showMonoToast(`Добавлен день: ${title}`);
+    }
+
+    function selectWorkoutDay(dayId) {
+      state.activeWorkoutDayId = dayId;
+      renderWorkoutsView();
+    }
+
+    function renameActiveWorkoutDay(newTitle) {
+      const day = state.workouts.find(d => d.id === state.activeWorkoutDayId);
+      if (!day) return;
+      const trimmed = String(newTitle || '').trim();
+      if (trimmed) {
+        day.title = trimmed;
+        saveWorkouts();
+        renderWorkoutsView();
+      }
+    }
+
+    function removeCurrentWorkoutDay() {
+      const idx = state.workouts.findIndex(d => d.id === state.activeWorkoutDayId);
+      if (idx === -1) return;
+      const removed = state.workouts[idx];
+      state.workouts.splice(idx, 1);
+      state.activeWorkoutDayId = state.workouts[0]?.id || null;
+      saveWorkouts();
+      renderWorkoutsView();
+      showMonoToast(`Удален день «${removed.title}»`, () => {
+        state.workouts.splice(idx, 0, removed);
+        state.activeWorkoutDayId = removed.id;
+        saveWorkouts();
+        renderWorkoutsView();
+      });
+    }
+
+    function toggleAddExerciseDrawer(show) {
+      const form = document.getElementById('addExerciseDrawerForm');
+      const btn = document.getElementById('openAddExFormBtn');
+      if (form) form.classList.toggle('hidden', !show);
+      if (btn) btn.classList.toggle('hidden', show);
+      if (show) {
+        const inp = document.getElementById('exFormName');
+        if (inp) inp.focus();
+      }
+    }
+
+    function createNewExercise(e) {
+      if (e) e.preventDefault();
+      const day = state.workouts.find(d => d.id === state.activeWorkoutDayId);
+      if (!day) return;
+
+      const name = document.getElementById('exFormName').value.trim();
+      if (!name) return;
+
+      day.exercises.push({
+        id: 'ex_' + Date.now(),
+        name,
+        sets: document.getElementById('exFormSets').value.trim() || '3',
+        reps: document.getElementById('exFormReps').value.trim() || '10',
+        weight: Number(document.getElementById('exFormWeight').value) || 0,
+        notes: document.getElementById('exFormNotes').value.trim(),
+        done: false
+      });
+
+      document.getElementById('exFormName').value = '';
+      document.getElementById('exFormNotes').value = '';
+      toggleAddExerciseDrawer(false);
+      saveWorkouts();
+      renderWorkoutsView();
+      showMonoToast('Упражнение добавлено');
+    }
+
+    function toggleExerciseDone(exId) {
+      const day = state.workouts.find(d => d.id === state.activeWorkoutDayId);
+      if (!day) return;
+      const ex = day.exercises.find(item => item.id === exId);
+      if (!ex) return;
+      ex.done = !ex.done;
+      saveWorkouts();
+      renderWorkoutsView();
+    }
+
+    function adjustExerciseWeight(exId, delta) {
+      const day = state.workouts.find(d => d.id === state.activeWorkoutDayId);
+      if (!day) return;
+      const ex = day.exercises.find(item => item.id === exId);
+      if (!ex) return;
+      ex.weight = Math.max(0, Math.round(((Number(ex.weight) || 0) + delta) * 10) / 10);
+      saveWorkouts();
+      renderWorkoutsView();
+    }
+
+    function updateExerciseField(exId, field, value) {
+      const day = state.workouts.find(d => d.id === state.activeWorkoutDayId);
+      if (!day) return;
+      const ex = day.exercises.find(item => item.id === exId);
+      if (!ex) return;
+      if (field === 'weight') ex.weight = Math.max(0, Number(value) || 0);
+      else ex[field] = String(value || '').trim();
+      saveWorkouts();
+    }
+
+    function removeExercise(exId) {
+      const day = state.workouts.find(d => d.id === state.activeWorkoutDayId);
+      if (!day) return;
+      const idx = day.exercises.findIndex(item => item.id === exId);
+      if (idx === -1) return;
+      const removed = day.exercises[idx];
+      day.exercises.splice(idx, 1);
+      saveWorkouts();
+      renderWorkoutsView();
+      showMonoToast(`Удалено: ${removed.name}`, () => {
+        day.exercises.splice(idx, 0, removed);
+        saveWorkouts();
+        renderWorkoutsView();
+      });
+    }
+
+    function renderWorkoutsView() {
+      updateRestTimerUI();
+
+      const onboarding = document.getElementById('workoutsOnboardingCard');
+      const activeArea = document.getElementById('workoutsActiveArea');
+
+      if (!state.workouts || state.workouts.length === 0) {
+        if (onboarding) onboarding.classList.remove('hidden');
+        if (activeArea) activeArea.classList.add('hidden');
+        return;
+      }
+
+      if (onboarding) onboarding.classList.add('hidden');
+      if (activeArea) activeArea.classList.remove('hidden');
+
+      let activeDay = state.workouts.find(d => d.id === state.activeWorkoutDayId);
+      if (!activeDay) {
+        activeDay = state.workouts[0];
+        state.activeWorkoutDayId = activeDay.id;
+      }
+
+      const pillsRow = document.getElementById('workoutDayPills');
+      if (pillsRow) {
+        pillsRow.innerHTML =
+          state.workouts
+            .map(day => {
+              const isAct = day.id === activeDay.id;
+              return `<button type="button" onclick="selectWorkoutDay('${day.id}')" class="pill-mono shrink-0 px-3.5 py-2 text-xs ${isAct ? 'is-active' : ''}">${escapeHTML(day.title)}</button>`;
+            })
+            .join('') +
+          `<button type="button" onclick="openNewDayModalForm()" class="btn-mono-subtle shrink-0 px-3 py-2 text-xs">+ День</button>`;
+      }
+
+      const totalEx = activeDay.exercises.length;
+      const doneEx = activeDay.exercises.filter(e => e.done).length;
+      const pct = totalEx > 0 ? Math.round((doneEx / totalEx) * 100) : 0;
+
+      const ratioEl = document.getElementById('dayProgressRatio');
+      const titleInp = document.getElementById('activeDayEditableTitle');
+      const barFill = document.getElementById('dayProgressBarFill');
+
+      if (ratioEl) ratioEl.textContent = `${doneEx} / ${totalEx} ВЫПОЛНЕНО`;
+      if (titleInp) titleInp.value = activeDay.title;
+      if (barFill) barFill.style.width = `${pct}%`;
+
+      const container = document.getElementById('exercisesCardsContainer');
+      if (!container) return;
+
+      if (totalEx === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-[#E4E4E7] p-5 text-center text-xs text-[#71717A]">
+            В этом дне пока нет упражнений. Нажмите <strong>«+ Добавить упражнение»</strong> ниже.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = activeDay.exercises
+        .map(ex => `
+          <div class="rounded-2xl bg-white border ${ex.done ? 'border-[#09090B] bg-[#F5F5F7]/60' : 'border-[#E4E4E7]'} p-3.5 space-y-2.5 transition-all">
+            <div class="flex items-start justify-between gap-2.5">
+              <button type="button" onclick="toggleExerciseDone('${ex.id}')" class="flex items-start gap-2.5 text-left flex-1 min-w-0">
+                <span class="w-5 h-5 mt-0.5 rounded-md border-[1.5px] border-[#09090B] flex items-center justify-center shrink-0 text-[11px] font-bold ${ex.done ? 'bg-[#09090B] text-white' : 'bg-white text-transparent'} pointer-events-none">✓</span>
+                <div class="min-w-0 flex-1 pointer-events-none">
+                  <div class="text-xs font-extrabold text-[#09090B] ${ex.done ? 'line-through opacity-60' : ''}">${escapeHTML(ex.name)}</div>
+                  ${ex.notes ? `<div class="text-[11px] text-[#71717A] mt-0.5">${escapeHTML(ex.notes)}</div>` : ''}
+                </div>
+              </button>
+
+              <button type="button" onclick="removeExercise('${ex.id}')" aria-label="Удалить упражнение" class="text-[11px] font-bold text-[#A1A1AA] hover:text-[#09090B] px-1.5 py-0.5">
+                ✕
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1 border-t border-[#F5F5F7]">
+              <div class="flex items-center gap-1.5 font-mono-num text-xs">
+                <input type="text" value="${escapeHTML(ex.sets)}" onchange="updateExerciseField('${ex.id}', 'sets', this.value)" class="w-10 text-center rounded-lg bg-[#F5F5F7] border border-[#E4E4E7] focus:border-[#09090B] py-1 font-bold text-[#09090B] outline-none" />
+                <span class="text-[#71717A]">×</span>
+                <input type="text" value="${escapeHTML(ex.reps)}" onchange="updateExerciseField('${ex.id}', 'reps', this.value)" class="w-14 text-center rounded-lg bg-[#F5F5F7] border border-[#E4E4E7] focus:border-[#09090B] py-1 font-bold text-[#09090B] outline-none" />
+              </div>
+
+              <div class="stepper-capsule">
+                <button type="button" onclick="adjustExerciseWeight('${ex.id}', -2.5)" class="stepper-btn border-r border-[#E4E4E7]">−</button>
+                <div class="px-2.5 font-mono-num text-xs font-bold text-[#09090B] min-w-[64px] text-center">
+                  ${Number(ex.weight) || 0} кг
+                </div>
+                <button type="button" onclick="adjustExerciseWeight('${ex.id}', 2.5)" class="stepper-btn border-l border-[#E4E4E7]">+</button>
+              </div>
+            </div>
+          </div>
+        `)
+        .join('');
+    }
+
+    // =========================================================================
+    // 12. NUTRITION, AI ADVISOR, DIRECTORY & DAILY NOTES
+    // =========================================================================
+    function shiftActiveDate(deltaDays) {
+      state.activeDateKey = offsetDateKey(state.activeDateKey, deltaDays);
+      state.advisorPicks = [];
+      const advBox = document.getElementById('aiAdvisorResultsBox');
+      if (advBox) advBox.classList.add('hidden');
+      renderNutritionView();
+    }
+
+    function jumpToTodayDate() {
+      state.activeDateKey = getTodayDateKey();
+      renderNutritionView();
+    }
+
+    function getDayTotals(dateKey) {
+      const entries = state.nutritionByDate[dateKey] || [];
+      return entries.reduce(
+        (acc, item) => ({
+          kcal: acc.kcal + (Number(item.kcal) || 0),
+          protein: acc.protein + (Number(item.protein) || 0),
+          fats: acc.fats + (Number(item.fats) || 0),
+          carbs: acc.carbs + (Number(item.carbs) || 0)
+        }),
+        { kcal: 0, protein: 0, fats: 0, carbs: 0 }
+      );
+    }
+
+    function addMealEntryToDate(dateKey, entry) {
+      if (!state.nutritionByDate[dateKey]) state.nutritionByDate[dateKey] = [];
+      state.nutritionByDate[dateKey].push({
+        id: 'meal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        time: getTimeHHMM(),
+        ...entry
+      });
+      saveNutrition();
+      if (state.activeTab === 'nutrition') renderNutritionView();
+    }
+
+    function removeLoggedMeal(mealId) {
+      const list = state.nutritionByDate[state.activeDateKey] || [];
+      const idx = list.findIndex(m => m.id === mealId);
+      if (idx === -1) return;
+      const removed = list[idx];
+      list.splice(idx, 1);
+      saveNutrition();
+      renderNutritionView();
+      showMonoToast(`Удалено: ${removed.name}`, () => {
+        list.splice(idx, 0, removed);
+        saveNutrition();
+        renderNutritionView();
+      });
+    }
+
+    function toggleManualMealForm() {
+      const drawer = document.getElementById('manualMealDrawer');
+      if (drawer) drawer.classList.toggle('hidden');
+    }
+
+    function addManualMealSubmit(e) {
+      if (e) e.preventDefault();
+      const name = document.getElementById('manualMealTitle').value.trim();
+      if (!name) return;
+
+      addMealEntryToDate(state.activeDateKey, {
+        name,
+        kcal: Math.round(Number(document.getElementById('manualMealKcal').value) || 0),
+        protein: Math.round((Number(document.getElementById('manualMealP').value) || 0) * 10) / 10,
+        fats: Math.round((Number(document.getElementById('manualMealF').value) || 0) * 10) / 10,
+        carbs: Math.round((Number(document.getElementById('manualMealC').value) || 0) * 10) / 10
+      });
+
+      document.getElementById('manualMealTitle').value = '';
+      document.getElementById('manualMealKcal').value = '';
+      document.getElementById('manualMealP').value = '';
+      document.getElementById('manualMealF').value = '';
+      document.getElementById('manualMealC').value = '';
+      toggleManualMealForm();
+      showMonoToast('Прием пищи добавлен');
+    }
+
+    async function parseFoodWithAI() {
+      const inp = document.getElementById('smartFoodInput');
+      const btn = document.getElementById('smartFoodParseBtn');
+      const query = (inp ? inp.value : '').trim();
+      if (!query) {
+        showMonoToast('Введите, что вы съели');
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '...';
+      }
+
+      try {
+        const rawJson = await callGeminiAPI({
+          parts: [
+            {
+              text: `Рассчитай точные КБЖУ для съеденного приема пищи: "${query}". Верни JSON объект с полями name (краткое название), kcal, protein, fats, carbs.`
+            }
+          ],
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              name: { type: 'STRING' },
+              kcal: { type: 'NUMBER' },
+              protein: { type: 'NUMBER' },
+              fats: { type: 'NUMBER' },
+              carbs: { type: 'NUMBER' }
+            },
+            required: ['name', 'kcal', 'protein', 'fats', 'carbs']
+          },
+          timeoutMs: 25000
+        });
+
+        const parsed = JSON.parse(rawJson);
+        addMealEntryToDate(state.activeDateKey, {
+          name: parsed.name || query,
+          kcal: Math.round(Number(parsed.kcal) || 0),
+          protein: Math.round((Number(parsed.protein) || 0) * 10) / 10,
+          fats: Math.round((Number(parsed.fats) || 0) * 10) / 10,
+          carbs: Math.round((Number(parsed.carbs) || 0) * 10) / 10
+        });
+
+        if (inp) inp.value = '';
+        showMonoToast(`Добавлено: ${parsed.name} (${Math.round(parsed.kcal)} ккал)`);
+      } catch (err) {
+        showMonoToast(err.message === 'NO_API_KEY' ? 'Укажите Gemini API ключ в настройках (⚙)' : 'Ошибка ИИ-расчета КБЖУ');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'ИИ-расчет';
+        }
+      }
+    }
+
+    async function fetchNutritionAdvisorPicks() {
+      const btn = document.getElementById('aiAdvisorTriggerBtn');
+      const box = document.getElementById('aiAdvisorResultsBox');
+      const totals = getDayTotals(state.activeDateKey);
+
+      const rem = {
+        kcal: Math.max(0, Math.round(state.goals.kcal - totals.kcal)),
+        protein: Math.max(0, Math.round(state.goals.protein - totals.protein)),
+        fats: Math.max(0, Math.round(state.goals.fats - totals.fats)),
+        carbs: Math.max(0, Math.round(state.goals.carbs - totals.carbs))
+      };
+
+      if (btn) btn.disabled = true;
+      if (box) {
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="text-xs font-semibold text-[#71717A] text-center py-2">Подбираю 3 оптимальных варианта под остаток (${rem.kcal} ккал)...</div>`;
+      }
+
+      try {
+        const rawJson = await callGeminiAPI({
+          parts: [
+            {
+              text: `Остаток дневной нормы КБЖУ пользователя: ${rem.kcal} ккал, Белки: ${rem.protein}г, Жиры: ${rem.fats}г, Углеводы: ${rem.carbs}г. Предложи 3 конкретных простых блюда/перекуса с точными граммовками, которые идеально закроют этот остаток. Верни JSON массив из 3 объектов.`
+            }
+          ],
+          responseSchema: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                name: { type: 'STRING' },
+                reason: { type: 'STRING' },
+                kcal: { type: 'NUMBER' },
+                protein: { type: 'NUMBER' },
+                fats: { type: 'NUMBER' },
+                carbs: { type: 'NUMBER' }
+              },
+              required: ['name', 'reason', 'kcal', 'protein', 'fats', 'carbs']
+            }
+          },
+          timeoutMs: 25000
+        });
+
+        state.advisorPicks = JSON.parse(rawJson) || [];
+        if (box) {
+          box.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-display text-xs font-extrabold text-[#09090B]">Рекомендации под остаток:</span>
+              <button type="button" onclick="document.getElementById('aiAdvisorResultsBox').classList.add('hidden')" class="text-xs font-bold text-[#71717A]">✕</button>
+            </div>
+            <div class="space-y-2">
+              ${state.advisorPicks
+                .map(
+                  (p, i) => `
+                  <div class="rounded-xl bg-white border border-[#E4E4E7] p-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-bold text-[#09090B]">${escapeHTML(p.name)}</div>
+                      <div class="text-[10px] text-[#71717A] mt-0.5">${escapeHTML(p.reason || '')}</div>
+                      <div class="font-mono-num text-[10px] font-bold text-[#09090B] mt-1">${Math.round(p.kcal)} ккал • Б:${Math.round(p.protein)} Ж:${Math.round(p.fats)} У:${Math.round(p.carbs)}</div>
+                    </div>
+                    <button type="button" onclick="addAdvisorPickToDiary(${i})" class="btn-mono-outline px-2.5 py-1.5 rounded-lg text-[11px] shrink-0">+ Съел</button>
+                  </div>
+                `
+                )
+                .join('')}
+            </div>
+          `;
+        }
+      } catch (err) {
+        if (box) {
+          box.innerHTML = `<div class="text-xs text-[#71717A]">${err.message === 'NO_API_KEY' ? 'Добавьте Gemini API ключ в настройках (⚙)' : 'Не удалось загрузить рекомендации'}</div>`;
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function addAdvisorPickToDiary(idx) {
+      const pick = state.advisorPicks[idx];
+      if (!pick) return;
+      addMealEntryToDate(state.activeDateKey, {
+        name: pick.name,
+        kcal: Math.round(Number(pick.kcal) || 0),
+        protein: Math.round((Number(pick.protein) || 0) * 10) / 10,
+        fats: Math.round((Number(pick.fats) || 0) * 10) / 10,
+        carbs: Math.round((Number(pick.carbs) || 0) * 10) / 10
+      });
+      showMonoToast(`Добавлено: ${pick.name}`);
+    }
+
+    // Directory & Gram Modal
+    function setDirectoryCategory(cat) {
+      state.dirCategory = cat;
+      renderFoodDirectory();
+    }
+
+    function renderFoodDirectory() {
+      const cats = ['Все', 'Белки', 'Молочка', 'Углеводы', 'Жиры', 'Овощи', 'Спортпит'];
+      const pillsEl = document.getElementById('dirCategoryPills');
+      if (pillsEl) {
+        pillsEl.innerHTML = cats
+          .map(
+            c =>
+              `<button type="button" onclick="setDirectoryCategory('${c}')" class="pill-mono shrink-0 px-3 py-1.5 text-[11px] ${state.dirCategory === c ? 'is-active' : ''}">${c}</button>`
+          )
+          .join('');
+      }
+
+      const query = (document.getElementById('dirFilterInput')?.value || '').trim().toLowerCase();
+      const container = document.getElementById('dirItemsContainer');
+      if (!container) return;
+
+      const filtered = FOOD_DIRECTORY.map((item, origIdx) => ({ ...item, origIdx })).filter(item => {
+        const matchCat = state.dirCategory === 'Все' || item.cat === state.dirCategory;
+        const matchText = !query || item.name.toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      container.innerHTML = filtered
+        .map(
+          item => `
+          <div class="rounded-2xl bg-white border border-[#E4E4E7] p-3 flex items-center justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono-num text-[9px] font-bold px-1.5 py-0.5 rounded bg-[#F5F5F7] text-[#71717A]">${escapeHTML(item.cat)}</span>
+                <span class="text-xs font-bold text-[#09090B] truncate">${escapeHTML(item.name)}</span>
+              </div>
+              <div class="font-mono-num text-[11px] text-[#71717A] mt-1">
+                100г: <strong class="text-[#09090B]">${item.kcal} ккал</strong> • Б:${item.protein} Ж:${item.fats} У:${item.carbs}
+              </div>
+            </div>
+            <button type="button" onclick="openGramModal(${item.origIdx})" class="btn-mono-outline px-3 py-1.5 rounded-xl text-xs shrink-0">+ Граммы</button>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    async function searchDishInAI(e) {
+      if (e) e.preventDefault();
+      const inp = document.getElementById('dirAiDishInput');
+      const btn = document.getElementById('dirAiDishBtn');
+      const resBox = document.getElementById('dirAiResultBox');
+      const q = (inp ? inp.value : '').trim();
+      if (!q) return;
+
+      if (btn) btn.disabled = true;
+      if (resBox) {
+        resBox.classList.remove('hidden');
+        resBox.innerHTML = `<div class="text-xs text-[#71717A]">Считаю КБЖУ для «${escapeHTML(q)}»...</div>`;
+      }
+
+      try {
+        const rawJson = await callGeminiAPI({
+          parts: [{ text: `Укажи точные КБЖУ на стандартную порцию (укажи вес в названии) для блюда/продукта: "${q}".` }],
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              name: { type: 'STRING' },
+              kcal: { type: 'NUMBER' },
+              protein: { type: 'NUMBER' },
+              fats: { type: 'NUMBER' },
+              carbs: { type: 'NUMBER' }
+            },
+            required: ['name', 'kcal', 'protein', 'fats', 'carbs']
+          },
+          timeoutMs: 25000
+        });
+
+        state.lastSearchDish = JSON.parse(rawJson);
+        const d = state.lastSearchDish;
+        if (resBox) {
+          resBox.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-[#09090B]">${escapeHTML(d.name)}</div>
+                <div class="font-mono-num text-[11px] text-[#71717A]">${Math.round(d.kcal)} ккал • Б:${d.protein} Ж:${d.fats} У:${d.carbs}</div>
+              </div>
+              <button type="button" onclick="addSearchedDishToDiary()" class="btn-mono-primary px-3 py-1.5 rounded-xl text-xs shrink-0">+ В дневник</button>
+            </div>
+          `;
+        }
+      } catch (err) {
+        if (resBox) resBox.innerHTML = `<div class="text-xs text-[#71717A]">Ошибка поиска. Проверьте ключ ИИ.</div>`;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function addSearchedDishToDiary() {
+      const d = state.lastSearchDish;
+      if (!d) return;
+      addMealEntryToDate(state.activeDateKey, {
+        name: d.name,
+        kcal: Math.round(Number(d.kcal) || 0),
+        protein: Math.round((Number(d.protein) || 0) * 10) / 10,
+        fats: Math.round((Number(d.fats) || 0) * 10) / 10,
+        carbs: Math.round((Number(d.carbs) || 0) * 10) / 10
+      });
+      showMonoToast(`Добавлено: ${d.name}`);
+    }
+
+    function openGramModal(itemIdx) {
+      const item = FOOD_DIRECTORY[itemIdx];
+      if (!item) return;
+      state.gramModalItem = item;
+
+      document.getElementById('gramModalCat').textContent = item.cat;
+      document.getElementById('gramModalTitle').textContent = item.name;
+      document.getElementById('gramModalBaseInfo').textContent = `На 100г: ${item.kcal} ккал • Б:${item.protein} Ж:${item.fats} У:${item.carbs}`;
+      document.getElementById('gramModalInput').value = 150;
+      document.getElementById('gramModalSlider').value = 150;
+      updateGramModalSummary(150);
+
+      document.getElementById('gramModal').classList.remove('hidden');
+    }
+
+    function closeGramModal() {
+      document.getElementById('gramModal').classList.add('hidden');
+      state.gramModalItem = null;
+    }
+
+    function setGramPreset(grams) {
+      document.getElementById('gramModalInput').value = grams;
+      document.getElementById('gramModalSlider').value = Math.min(600, grams);
+      updateGramModalSummary(grams);
+    }
+
+    function syncGramModalFromInput() {
+      const grams = Math.max(1, Number(document.getElementById('gramModalInput').value) || 100);
+      document.getElementById('gramModalSlider').value = Math.min(600, grams);
+      updateGramModalSummary(grams);
+    }
+
+    function syncGramModalFromSlider() {
+      const grams = Number(document.getElementById('gramModalSlider').value) || 100;
+      document.getElementById('gramModalInput').value = grams;
+      updateGramModalSummary(grams);
+    }
+
+    function updateGramModalSummary(grams) {
+      const item = state.gramModalItem;
+      if (!item) return;
+      const k = grams / 100;
+      const kcal = Math.round(item.kcal * k);
+      const p = Math.round(item.protein * k * 10) / 10;
+      const f = Math.round(item.fats * k * 10) / 10;
+      const c = Math.round(item.carbs * k * 10) / 10;
+
+      document.getElementById('gramModalSummaryBox').innerHTML = `
+        <div>
+          <span class="text-[10px] text-[#A1A1AA] block">ИТОГО ЗА ${grams}Г</span>
+          <strong class="text-base font-bold text-white">${kcal} ккал</strong>
+        </div>
+        <div class="text-right text-[11px] text-[#E4E4E7]">
+          Б: ${p}г • Ж: ${f}г • У: ${c}г
+        </div>
+      `;
+    }
+
+    function confirmAddGramItem() {
+      const item = state.gramModalItem;
+      if (!item) return;
+      const grams = Math.max(1, Number(document.getElementById('gramModalInput').value) || 100);
+      const k = grams / 100;
+
+      addMealEntryToDate(state.activeDateKey, {
+        name: `${item.name} (${grams}г)`,
+        kcal: Math.round(item.kcal * k),
+        protein: Math.round(item.protein * k * 10) / 10,
+        fats: Math.round(item.fats * k * 10) / 10,
+        carbs: Math.round(item.carbs * k * 10) / 10
+      });
+
+      closeGramModal();
+      showMonoToast(`Добавлено: ${item.name} (${grams}г)`);
+    }
+
+    // Daily Notes & Biometrics
+    function saveCurrentDayNote() {
+      const dateKey = state.activeDateKey;
+      const prev = state.notesByDate[dateKey] || { weight: '', sleep: '', mood: '', text: '' };
+      state.notesByDate[dateKey] = {
+        weight: document.getElementById('bioWeightInput')?.value || '',
+        sleep: document.getElementById('bioSleepInput')?.value || '',
+        mood: prev.mood || '',
+        text: document.getElementById('bioNoteTextarea')?.value || ''
+      };
+      saveNotes();
+      renderNotesHistoryLog();
+    }
+
+    function toggleDayMood(mood) {
+      const dateKey = state.activeDateKey;
+      const prev = state.notesByDate[dateKey] || { weight: '', sleep: '', mood: '', text: '' };
+      prev.mood = prev.mood === mood ? '' : mood;
+      state.notesByDate[dateKey] = prev;
+      saveNotes();
+      renderNotesSubView();
+    }
+
+    function selectHistoryNoteDate(dateKey) {
+      state.activeDateKey = dateKey;
+      renderNutritionView();
+    }
+
+    function renderNotesHistoryLog() {
+      const logEl = document.getElementById('notesHistoryLog');
+      if (!logEl) return;
+
+      const allDates = Array.from(
+        new Set([...Object.keys(state.notesByDate), ...Object.keys(state.nutritionByDate)])
+      )
+        .filter(d => {
+          const n = state.notesByDate[d];
+          const t = getDayTotals(d);
+          return (n && (n.weight || n.sleep || n.mood || n.text)) || t.kcal > 0;
+        })
+        .sort()
+        .reverse();
+
+      if (allDates.length === 0) {
+        logEl.innerHTML = '';
+        return;
+      }
+
+      logEl.innerHTML =
+        `<div class="text-[11px] font-bold text-[#71717A] pt-2">История записей по дням</div>` +
+        allDates
+          .slice(0, 14)
+          .map(d => {
+            const n = state.notesByDate[d] || {};
+            const t = getDayTotals(d);
+            return `
+              <button type="button" onclick="selectHistoryNoteDate('${d}')" class="w-full text-left rounded-xl bg-[#F5F5F7] hover:border-[#09090B] border border-[#E4E4E7] p-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-[#09090B]">${formatHumanDate(d)} <span class="font-mono-num text-[10px] font-normal text-[#71717A]">(${d})</span></div>
+                  <div class="text-[11px] text-[#71717A] truncate mt-0.5">
+                    ${n.weight ? `Вес: ${n.weight}кг • ` : ''}${n.mood ? `${n.mood} • ` : ''}${escapeHTML(n.text || 'Без текстовой заметки')}
+                  </div>
+                </div>
+                <span class="font-mono-num text-[11px] font-bold text-[#09090B] shrink-0">${Math.round(t.kcal)} ккал</span>
+              </button>
+            `;
+          })
+          .join('');
+    }
+
+    function renderNotesSubView() {
+      const dateKey = state.activeDateKey;
+      const note = state.notesByDate[dateKey] || { weight: '', sleep: '', mood: '', text: '' };
+      const totals = getDayTotals(dateKey);
+
+      const badge = document.getElementById('noteDayKcalBadge');
+      if (badge) badge.textContent = `${Math.round(totals.kcal)} ккал`;
+
+      const wInp = document.getElementById('bioWeightInput');
+      const sInp = document.getElementById('bioSleepInput');
+      const tArea = document.getElementById('bioNoteTextarea');
+
+      if (wInp) wInp.value = note.weight || '';
+      if (sInp) sInp.value = note.sleep || '';
+      if (tArea) tArea.value = note.text || '';
+
+      document.querySelectorAll('.mood-pill-btn').forEach(btn => {
+        const isAct = btn.getAttribute('data-mood') === note.mood;
+        btn.classList.toggle('is-active', isAct);
+      });
+
+      renderNotesHistoryLog();
+    }
+
+    function renderNutritionView() {
+      const dateKey = state.activeDateKey;
+      const todayKey = getTodayDateKey();
+
+      document.getElementById('activeDateTitle').textContent = formatHumanDate(dateKey);
+      document.getElementById('activeDateSubtitle').textContent = dateKey;
+
+      const todayBtn = document.getElementById('jumpTodayBtn');
+      if (todayBtn) todayBtn.classList.toggle('hidden', dateKey === todayKey);
+
+      const totals = getDayTotals(dateKey);
+      const g = state.goals;
+
+      const kcalCur = Math.round(totals.kcal);
+      const kcalRem = Math.max(0, Math.round(g.kcal - totals.kcal));
+      const kcalPct = g.kcal > 0 ? Math.min(100, Math.round((totals.kcal / g.kcal) * 100)) : 0;
+
+      document.getElementById('dashKcalCurrent').textContent = kcalCur;
+      document.getElementById('dashKcalTarget').textContent = g.kcal;
+      document.getElementById('dashKcalRemaining').textContent =
+        totals.kcal > g.kcal
+          ? `Профицит: +${Math.round(totals.kcal - g.kcal)} ккал`
+          : `Осталось: ${kcalRem} ккал`;
+      document.getElementById('dashKcalBar').style.width = `${kcalPct}%`;
+
+      // Protein
+      document.getElementById('dashProtVal').textContent = Math.round(totals.protein);
+      document.getElementById('dashProtMax').textContent = g.protein;
+      document.getElementById('dashProtLeft').textContent = `${Math.max(0, Math.round(g.protein - totals.protein))}г`;
+      document.getElementById('dashProtBar').style.width = `${g.protein > 0 ? Math.min(100, (totals.protein / g.protein) * 100) : 0}%`;
+
+      // Fats
+      document.getElementById('dashFatVal').textContent = Math.round(totals.fats);
+      document.getElementById('dashFatMax').textContent = g.fats;
+      document.getElementById('dashFatLeft').textContent = `${Math.max(0, Math.round(g.fats - totals.fats))}г`;
+      document.getElementById('dashFatBar').style.width = `${g.fats > 0 ? Math.min(100, (totals.fats / g.fats) * 100) : 0}%`;
+
+      // Carbs
+      document.getElementById('dashCarbVal').textContent = Math.round(totals.carbs);
+      document.getElementById('dashCarbMax').textContent = g.carbs;
+      document.getElementById('dashCarbLeft').textContent = `${Math.max(0, Math.round(g.carbs - totals.carbs))}г`;
+      document.getElementById('dashCarbBar').style.width = `${g.carbs > 0 ? Math.min(100, (totals.carbs / g.carbs) * 100) : 0}%`;
+
+      // Logged meals
+      const meals = state.nutritionByDate[dateKey] || [];
+      document.getElementById('loggedMealsCounter').textContent = `${meals.length} записей`;
+      const mealsEl = document.getElementById('loggedMealsList');
+      if (mealsEl) {
+        if (meals.length === 0) {
+          mealsEl.innerHTML = `
+            <div class="rounded-2xl border border-dashed border-[#E4E4E7] p-5 text-center text-xs text-[#71717A]">
+              За ${formatHumanDate(dateKey).toLowerCase()} приемы пищи еще не записаны.
+            </div>
+          `;
+        } else {
+          mealsEl.innerHTML = meals
+            .map(
+              m => `
+              <div class="rounded-2xl bg-white border border-[#E4E4E7] p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-mono-num text-[10px] text-[#71717A]">${escapeHTML(m.time || '')}</span>
+                    <span class="text-xs font-bold text-[#09090B] truncate">${escapeHTML(m.name)}</span>
+                  </div>
+                  <div class="font-mono-num text-[11px] text-[#71717A] mt-0.5">
+                    <strong class="text-[#09090B]">${Math.round(m.kcal)} ккал</strong> • Б:${m.protein}г Ж:${m.fats}г У:${m.carbs}г
+                  </div>
+                </div>
+                <button type="button" onclick="removeLoggedMeal('${m.id}')" aria-label="Удалить" class="text-xs font-bold text-[#A1A1AA] hover:text-[#09090B] px-2 py-1">✕</button>
+              </div>
+            `
+            )
+            .join('');
+        }
+      }
+
+      if (state.activeSubTab === 'directory') renderFoodDirectory();
+      if (state.activeSubTab === 'notes') renderNotesSubView();
+    }
+
+    // =========================================================================
+    // 13. SETTINGS MODAL, LIGHTBOX & EXPORT / ZIP BUNDLER
+    // =========================================================================
+    function openLightbox(src) {
+      if (!src) return;
+      const modal = document.getElementById('lightboxModal');
+      const img = document.getElementById('lightboxImage');
+      if (img) img.src = src;
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightboxModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('setGoalKcal').value = state.goals.kcal;
+      document.getElementById('setGoalProt').value = state.goals.protein;
+      document.getElementById('setGoalFat').value = state.goals.fats;
+      document.getElementById('setGoalCarb').value = state.goals.carbs;
+
+      const modeSel = document.getElementById('setModelModeSelect');
+      if (modeSel) modeSel.value = localStorage.getItem(STORE.MODEL_MODE) || 'pro_vision';
+
+      const keyInp = document.getElementById('setApiKeyInput');
+      if (keyInp) keyInp.value = localStorage.getItem(STORE.API_KEY) || '';
+
+      state.resetConfirmPending = false;
+      const resetBtn = document.getElementById('resetAllBtn');
+      if (resetBtn) resetBtn.textContent = 'Сбросить все данные (чистый лист)';
+
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function saveSettingsGoals() {
+      state.goals = {
+        kcal: Math.max(800, Number(document.getElementById('setGoalKcal').value) || 2600),
+        protein: Math.max(20, Number(document.getElementById('setGoalProt').value) || 170),
+        fats: Math.max(15, Number(document.getElementById('setGoalFat').value) || 75),
+        carbs: Math.max(20, Number(document.getElementById('setGoalCarb').value) || 310)
+      };
+      saveGoals();
+      renderNutritionView();
+      showMonoToast('Цели КБЖУ сохранены');
+    }
+
+    function saveSettingsModelMode() {
+      const val = document.getElementById('setModelModeSelect').value;
+      localStorage.setItem(STORE.MODEL_MODE, val);
+      showMonoToast(val === 'pro_vision' ? 'Включен режим Pro Vision' : 'Включен быстрый режим Flash');
+    }
+
+    function saveSettingsApiKey() {
+      const val = (document.getElementById('setApiKeyInput').value || '').trim();
+      localStorage.setItem(STORE.API_KEY, val);
+      showMonoToast(val ? 'Gemini API ключ сохранен' : 'Ключ очищен');
+    }
+
+    function handleResetAllData() {
+      const btn = document.getElementById('resetAllBtn');
+      if (!state.resetConfirmPending) {
+        state.resetConfirmPending = true;
+        if (btn) btn.textContent = 'Нажмите еще раз для подтверждения сброса';
+        showMonoToast('Нажмите кнопку сброса повторно для очистки данных');
+        return;
+      }
+
+      Object.values(STORE).forEach(k => localStorage.removeItem(k));
+      state.workouts = [];
+      state.activeWorkoutDayId = null;
+      state.nutritionByDate = {};
+      state.notesByDate = {};
+      state.goals = { ...DEFAULT_GOALS };
+      state.isAdminMode = false;
+      state.appConfig = JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
+      state.messages = [
+        {
+          id: 'msg_welcome_0',
+          role: 'bot',
+          text: 'Все данные сброшены. Приложение готово к работе с чистого листа.',
+          time: getTimeHHMM()
+        }
+      ];
+
+      applyAppConfigToDOM();
+      renderChatStream();
+      renderWorkoutsView();
+      renderNutritionView();
+      closeSettingsModal();
+      showMonoToast('Все данные очищены');
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        version: APP_BUILD_VERSION,
+        exportedAt: new Date().toISOString(),
+        goals: state.goals,
+        workouts: state.workouts,
+        nutritionByDate: state.nutritionByDate,
+        notesByDate: state.notesByDate,
+        appConfig: state.appConfig
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `monolith-backup-${getTodayDateKey()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showMonoToast('Резервная копия JSON скачана');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.goals) { state.goals = { ...DEFAULT_GOALS, ...data.goals }; saveGoals(); }
+          if (Array.isArray(data.workouts)) {
+            state.workouts = data.workouts;
+            state.activeWorkoutDayId = state.workouts[0]?.id || null;
+            saveWorkouts();
+          }
+          if (data.nutritionByDate) { state.nutritionByDate = data.nutritionByDate; saveNutrition(); }
+          if (data.notesByDate) { state.notesByDate = data.notesByDate; saveNotes(); }
+          if (data.appConfig) {
+            state.appConfig = mergeDeepConfig(DEFAULT_APP_CONFIG, data.appConfig);
+            saveAppConfig();
+            applyAppConfigToDOM();
+          }
+          renderWorkoutsView();
+          renderNutritionView();
+          closeSettingsModal();
+          showMonoToast('Данные успешно восстановлены из JSON');
+        } catch (err) {
+          showMonoToast('Ошибка чтения файла резервной копии');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function getCleanStandaloneHTML() {
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll('style').forEach(st => {
+        if (!st.id && st.textContent.includes('--tw-border-spacing-x')) {
+          st.remove();
+        }
+      });
+      const settingsEl = clone.querySelector('#settingsModal');
+      if (settingsEl) settingsEl.classList.add('hidden');
+      return '<!DOCTYPE html>\n' + clone.outerHTML;
+    }
+
+    function downloadStandaloneAppHTML() {
+      const htmlStr = getCleanStandaloneHTML();
+      const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showMonoToast('Файл index.html скачан');
+    }
+
+    function buildUncompressedZip(files) {
+      const encoder = new TextEncoder();
+      const crcTable = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[i] = c;
+      }
+      function crc32(buf) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < buf.length; i++) crc = crcTable[(crc ^ buf[i]) & 0xff] ^ (crc >>> 8);
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const f of files) {
+        const nameBytes = encoder.encode(f.name);
+        const dataBytes = encoder.encode(f.content);
+        const crc = crc32(dataBytes);
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, dataBytes);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + dataBytes.length;
+      }
+
+      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+    }
+
+    function downloadNetlifyZipBundle() {
+      const htmlStr = getCleanStandaloneHTML();
+      const zipBlob = buildUncompressedZip([
+        { name: 'index.html', content: htmlStr },
+        { name: '_redirects', content: '/* /index.html 200\n' }
+      ]);
+      const url = URL.createObjectURL(zipBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'monolith-app.zip';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showMonoToast('Архив monolith-app.zip скачан');
+    }
+
+    // =========================================================================
+    // 14. DRAG & DROP + CLIPBOARD PASTE INITIALIZATION
+    // =========================================================================
+    function initDragDropAndPaste() {
+      const chatView = document.getElementById('view-chat');
+      const dropZone = document.getElementById('chatDropZone');
+      if (chatView && dropZone) {
+        let dragDepth = 0;
+        chatView.addEventListener('dragenter', e => {
+          e.preventDefault();
+          dragDepth++;
+          dropZone.classList.remove('hidden');
+        });
+        chatView.addEventListener('dragover', e => {
+          e.preventDefault();
+        });
+        chatView.addEventListener('dragleave', e => {
+          e.preventDefault();
+          dragDepth = Math.max(0, dragDepth - 1);
+          if (dragDepth === 0) dropZone.classList.add('hidden');
+        });
+        chatView.addEventListener('drop', e => {
+          e.preventDefault();
+          dragDepth = 0;
+          dropZone.classList.add('hidden');
+          if (e.dataTransfer?.files?.length) {
+            processIncomingFiles(e.dataTransfer.files);
+          }
+        });
+      }
+
+      document.addEventListener('paste', e => {
+        if (state.activeTab !== 'chat') return;
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        const files = [];
+        for (const item of items) {
+          if (item.kind === 'file') {
+            const f = item.getAsFile();
+            if (f) files.push(f);
+          }
+        }
+        if (files.length > 0) {
+          processIncomingFiles(files);
+        }
+      });
+    }
+
+    // =========================================================================
+    // 15. EXPOSE GLOBAL HANDLERS & BOOTSTRAP APP
+    // =========================================================================
+    Object.assign(window, {
+      forceRefreshAppFromServer,
+      exitAdminMode,
+      resetDesignToDefault,
+      switchAppTab,
+      switchNutriSubTab,
+      toggleAttachPopup,
+      triggerFileInput,
+      handleComposerResize,
+      handleComposerKeydown,
+      processIncomingFiles,
+      removeQueuedAttachment,
+      submitChatMessage,
+      applyWorkoutPayloadFromMessage,
+      applyFoodPayloadFromMessage,
+      saveMessageToDailyNote,
+      toggleRestTimer,
+      resetRestTimer,
+      setTimerPreset,
+      openChatWithPlanPrompt,
+      openChatToRefineCurrentDay,
+      openNewDayModalForm,
+      closeNewDayModalForm,
+      createWorkoutDay,
+      selectWorkoutDay,
+      renameActiveWorkoutDay,
+      removeCurrentWorkoutDay,
+      toggleAddExerciseDrawer,
+      createNewExercise,
+      toggleExerciseDone,
+      adjustExerciseWeight,
+      updateExerciseField,
+      removeExercise,
+      shiftActiveDate,
+      jumpToTodayDate,
+      removeLoggedMeal,
+      toggleManualMealForm,
+      addManualMealSubmit,
+      parseFoodWithAI,
+      fetchNutritionAdvisorPicks,
+      addAdvisorPickToDiary,
+      setDirectoryCategory,
+      renderFoodDirectory,
+      searchDishInAI,
+      addSearchedDishToDiary,
+      openGramModal,
+      closeGramModal,
+      setGramPreset,
+      syncGramModalFromInput,
+      syncGramModalFromSlider,
+      confirmAddGramItem,
+      saveCurrentDayNote,
+      toggleDayMood,
+      selectHistoryNoteDate,
+      openLightbox,
+      closeLightbox,
+      openSettingsModal,
+      closeSettingsModal,
+      saveSettingsGoals,
+      saveSettingsModelMode,
+      saveSettingsApiKey,
+      handleResetAllData,
+      exportBackupJSON,
+      importBackupJSON,
+      downloadStandaloneAppHTML,
+      downloadNetlifyZipBundle,
+      triggerToastUndo
+    });
+
+    function bootstrapMonolithApp() {
+      try {
+        loadAllFromStorage();
+        initDynamicPwaAssets();
+        applyAppConfigToDOM();
+        initDragDropAndPaste();
+        renderChatStream();
+        renderWorkoutsView();
+        renderNutritionView();
+        switchAppTab('chat');
+      } catch (err) {
+        console.error('MONOLITH init warning:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootstrapMonolithApp);
+    } else {
+      bootstrapMonolithApp();
+    }
+  </script>
+</body>
+</html>
