@@ -1066,7 +1066,10 @@
         <!-- Export / Import JSON & Reset -->
         <div class="space-y-2 pt-3 border-t border-[#E4E4E7]">
           <span class="font-display text-xs font-extrabold uppercase tracking-wider text-[#09090B] block">Установка, копия и сброс</span>
-          <button type="button" onclick="downloadNetlifyZipBundle()" class="btn-mono-primary w-full py-2.5 px-3 text-xs">
+          <button type="button" onclick="forceRefreshAppFromServer()" class="btn-mono-primary w-full py-2.5 px-3 text-xs">
+            ↻ Обновить приложение с GitHub
+          </button>
+          <button type="button" onclick="downloadNetlifyZipBundle()" class="btn-mono-outline w-full py-2.5 px-3 text-xs">
             ↓ Скачать ZIP для Netlify (готово к загрузке)
           </button>
           <button type="button" onclick="downloadStandaloneAppHTML()" class="btn-mono-outline w-full py-2.5 px-3 text-xs">
@@ -1112,6 +1115,40 @@
     // =========================================================================
     // 1. STORAGE KEYS & DEFAULT CONFIGURATIONS
     // =========================================================================
+    const APP_BUILD_VERSION = '2026.12.01.2';
+
+    function forceRefreshAppFromServer() {
+      if (typeof showMonoToast === 'function') {
+        showMonoToast('Загружаю свежую версию...');
+      }
+      const cleanUrl = window.location.href.split('?')[0].split('#')[0];
+      window.location.replace(cleanUrl + '?v=' + Date.now());
+    }
+
+    async function checkForRemoteAppUpdate() {
+      if (!/^https?:$/i.test(window.location.protocol)) return;
+      try {
+        const cleanPath = window.location.pathname;
+        const res = await fetch(cleanPath + '?nocache=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const html = await res.text();
+        const match = html.match(/const APP_BUILD_VERSION = '([^']+)'/);
+        if (match && match[1] && match[1] !== APP_BUILD_VERSION) {
+          if (sessionStorage.getItem('monolith_reloaded_to') !== match[1]) {
+            sessionStorage.setItem('monolith_reloaded_to', match[1]);
+            forceRefreshAppFromServer();
+          }
+        }
+      } catch (e) {
+        // Игнорируем в офлайн-режиме
+      }
+    }
+
+    window.addEventListener('load', () => setTimeout(checkForRemoteAppUpdate, 1500));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkForRemoteAppUpdate();
+    });
+
     const STORE = {
       API_KEY: 'monolith_ai_v1_apikey',
       MODEL_MODE: 'monolith_ai_v1_model_mode',
