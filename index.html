@@ -1094,7 +1094,7 @@
     // =========================================================================
     // 1. VERSIONING, STORAGE KEYS & DEFAULT CONFIGURATIONS
     // =========================================================================
-    const APP_BUILD_VERSION = '2026.12.01.5';
+    const APP_BUILD_VERSION = '2026.12.01.6';
 
     function forceRefreshAppFromServer() {
       if (typeof showMonoToast === 'function') {
@@ -1703,14 +1703,40 @@
     function buildGeminiModelsList() {
       const mode = localStorage.getItem(STORE.MODEL_MODE) || 'pro_vision';
       if (mode === 'flash_fast') {
-        return ['gemini-3.8-flash', 'gemini-3.5-flash'];
+        return ['gemini-3.8-flash', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'];
       }
-      return ['gemini-3.8-flash', 'gemini-3.1-pro-preview', 'gemini-3.5-flash'];
+      return ['gemini-3.8-flash', 'gemini-3.1-pro-preview', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-2.5-pro'];
+    }
+
+    async function discoverFallbackGeminiModels(apiKey, alreadyTried) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (!res.ok) return [];
+        const data = await res.json();
+        const list = Array.isArray(data?.models) ? data.models : [];
+        return list
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => String(m.name || '').replace(/^models\//, ''))
+          .filter(name =>
+            name &&
+            !alreadyTried.includes(name) &&
+            /gemini/i.test(name) &&
+            !/embedding|imagen|veo|tts|audio|live|robotics|computer-use/i.test(name)
+          )
+          .sort((a, b) => {
+            const score = s => (/flash/i.test(s) ? 2 : 0) + (/3\.|2\.5/i.test(s) ? 1 : 0);
+            return score(b) - score(a);
+          })
+          .slice(0, 4);
+      } catch (e) {
+        return [];
+      }
     }
 
     async function callGeminiAPI({ parts, systemInstruction, responseSchema = null, timeoutMs = 40000 }) {
       const apiKey = (localStorage.getItem(STORE.API_KEY) || '').trim();
       const models = buildGeminiModelsList();
+      let discoveredExtra = false;
       let lastError = null;
 
       for (let mIdx = 0; mIdx < models.length; mIdx++) {
@@ -1777,11 +1803,27 @@
               models.splice(mIdx + 1, 0, suggestedMatch[1]);
             }
 
-            if (err.status === 429 || err.status === 503) {
-              await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
+            const isOverloaded = err.status === 503 || msg.includes('high demand') || msg.includes('overloaded');
+            if (isOverloaded && attempt === 0) {
+              // Brief pause then immediately try next healthy model if still busy
+              await new Promise(r => setTimeout(r, 800));
+              break;
+            }
+
+            if (err.status === 429 && attempt === 0) {
+              await new Promise(r => setTimeout(r, 1200));
               continue;
             }
             break;
+          }
+        }
+
+        // If all preset models failed (e.g. high demand or deprecated), dynamically discover live models
+        if (mIdx === models.length - 1 && !discoveredExtra && apiKey) {
+          discoveredExtra = true;
+          const extraModels = await discoverFallbackGeminiModels(apiKey, models);
+          if (extraModels.length > 0) {
+            models.push(...extraModels);
           }
         }
       }
@@ -1829,7 +1871,7 @@
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const maxDim = 1400;
+            const maxDim = 1200;
             let w = img.width;
             let h = img.height;
             if (w > maxDim || h > maxDim) {
@@ -1846,7 +1888,7 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
             const base64 = dataUrl.split(',')[1];
             resolve({
               name: file.name || 'photo.jpg',
@@ -2005,7 +2047,7 @@
         // Bot message
         const hasWorkout = msg.workoutPayload && Array.isArray(msg.workoutPayload.days) && msg.workoutPayload.days.length > 0;
         const hasFood = msg.foodPayload && typeof msg.foodPayload.kcal === 'number' && msg.foodPayload.kcal > 0;
-        const canSaveNote = msg.id !== 'msg_welcome_0' && !msg.missingKey;
+        const canSaveNote = msg.id !== 'msg_welcome_0' && !msg.missingKey && !msg.canRetry;
 
         return `
           <div class="flex justify-start">
@@ -2026,6 +2068,16 @@
                     <div class="text-[10px] text-[#71717A]">Бесплатный ключ из Google AI Studio (aistudio.google.com)</div>
                   </div>
                   <span class="font-mono-num text-xs font-bold px-2 py-1 rounded-lg bg-[#09090B] text-white">→</span>
+                </button>
+              ` : ''}
+
+              ${msg.canRetry ? `
+                <button type="button" onclick="retryFailedChatMessage('${msg.id}')" class="btn-ai-ticket">
+                  <div>
+                    <div class="text-xs font-extrabold text-[#09090B]">↻ Повторить отправку</div>
+                    <div class="text-[10px] text-[#71717A]">Отправить текст и прикрепленные фото еще раз</div>
+                  </div>
+                  <span class="font-mono-num text-xs font-bold px-2 py-1 rounded-lg bg-[#09090B] text-white">↻</span>
                 </button>
               ` : ''}
 
@@ -2375,7 +2427,7 @@
             'Вместо этого сначала задай 3–4 коротких, четких вопроса списком (что именно хочет тренировать, когда и сколько раз в неделю, доступный инвентарь/зал, ограничения), и оставь workoutPayload пустым (null).',
             'Когда пользователь уже ответил на вопросы или сам сразу указал детали (например, "составь сплит на 3 дня в зале с акцентом на грудь"), составь продуманную программу и заполни workoutPayload.',
             'ВАЖНОЕ ПРАВИЛО ПО ФОТО ЕДЫ И КБЖУ:',
-            'Если прикреплено фото блюда, упаковки/этикетки или описан прием пищи: внимательно оцени размер порции (по посуде, столовым приборам или этикетке), разбей на ингредиенты в граммах, учти скрытые масла и соусы, распиши подробный разбор в reply и обязательно заполни объект foodPayload с итоговыми цифрами.',
+            'Если прикреплено одно или несколько фото блюд, напитков, упаковок или этикеток (например, протеиновый смузи, тарелка с едой и т.д.): внимательно рассмотри КАЖДОЕ фото, считай цифры с этикеток (белок, калории, объем бутылки) и оцени порции на тарелках, разбей все позиции в граммах в reply, а в foodPayload запиши СУММАРНОЕ КБЖУ всех блюд/продуктов со всех прикрепленных фото и перечисли их в name.',
             'Отвечай строго валидным JSON по схеме: { "reply": "текст ответа с **жирным** выделением и списками", "workoutPayload": null или { "days": [...] }, "foodPayload": null или { "name": "...", "kcal": 0, "protein": 0, "fats": 0, "carbs": 0 } }.'
           ].join('\n');
 
@@ -2466,20 +2518,59 @@
         }
       } catch (err) {
         const isMissingKey = err && err.message === 'NO_API_KEY';
+        const rawErr = String(err?.message || '');
+        const isHighDemand = /high demand|overloaded|503/i.test(rawErr);
+        const userMsgId = state.messages[state.messages.length - 1]?.id || null;
+
         state.messages.push({
           id: 'msg_err_' + Date.now(),
           role: 'bot',
           text: isMissingKey
             ? 'Для работы ИИ на телефоне нужен бесплатный ключ **Gemini API**.\n\n1. Открой **aistudio.google.com** под своим Google-аккаунтом и нажми **Create API key**.\n2. Нажми кнопку ниже или значок **`⚙`** в правом верхнем углу и вставь ключ (он сохранится в памяти телефона).'
-            : `Не удалось получить ответ от ИИ (${err?.message || 'проверьте интернет или API-ключ'}). Попробуйте отправить запрос еще раз.`,
+            : isHighDemand
+              ? 'Серверы Google сейчас временно перегружены (**High Demand**). Нажми кнопку **«↻ Повторить отправку»** ниже — я заново отправлю твой запрос и фото.'
+              : `Не удалось получить ответ от ИИ (${rawErr || 'проверьте интернет или API-ключ'}). Нажми кнопку ниже, чтобы повторить отправку.`,
           time: getTimeHHMM(),
-          missingKey: isMissingKey
+          missingKey: isMissingKey,
+          canRetry: !isMissingKey,
+          retryUserMsgId: userMsgId
         });
       } finally {
         setChatGeneratingStatus(false);
         saveChat();
         renderChatStream();
       }
+    }
+
+    function retryFailedChatMessage(errMsgId) {
+      if (state.isGenerating) return;
+      const errIdx = state.messages.findIndex(m => m.id === errMsgId);
+      if (errIdx === -1) return;
+
+      const errMsg = state.messages[errIdx];
+      const userMsg =
+        state.messages.find(m => m.id === errMsg.retryUserMsgId) ||
+        [...state.messages.slice(0, errIdx)].reverse().find(m => m.role === 'user');
+
+      if (!userMsg) return;
+
+      // Remove the failed error bubble and the previous un-answered user bubble so it resends cleanly
+      state.messages = state.messages.filter(m => m.id !== errMsgId && m.id !== userMsg.id);
+
+      const input = document.getElementById('chatComposerInput');
+      if (input) {
+        input.value = userMsg.text || '';
+        handleComposerResize(input);
+      }
+
+      if (Array.isArray(userMsg.attachments) && userMsg.attachments.length > 0) {
+        state.queuedAttachments = userMsg.attachments.map(att => ({
+          ...att,
+          base64: att.base64 || (att.previewUrl && att.previewUrl.includes(',') ? att.previewUrl.split(',')[1] : null)
+        }));
+      }
+
+      submitChatMessage();
     }
 
     function normalizeWorkoutDays(rawDays) {
@@ -3821,6 +3912,7 @@
       processIncomingFiles,
       removeQueuedAttachment,
       submitChatMessage,
+      retryFailedChatMessage,
       applyWorkoutPayloadFromMessage,
       applyFoodPayloadFromMessage,
       saveMessageToDailyNote,
