@@ -1225,7 +1225,7 @@
     // =========================================================================
     // 1. VERSIONING, STORAGE KEYS & DEFAULT CONFIGURATIONS
     // =========================================================================
-    const APP_BUILD_VERSION = '2026.12.02.1';
+    const APP_BUILD_VERSION = '2026.12.02.2';
 
     function forceRefreshAppFromServer() {
       if (typeof showMonoToast === 'function') {
@@ -2459,6 +2459,8 @@
         saveGoals();
         renderNutritionView();
         receipt.updatedGoals = { ...state.goals };
+      }
+
       // 4. Direct Workout Program Smart Merge (NEVER wipes checkmarks or other days!)
       if (actionsObj.applyWorkouts && Array.isArray(actionsObj.applyWorkouts.days) && actionsObj.applyWorkouts.days.length > 0) {
         state.workouts = mergeWorkoutDaysSmart(state.workouts, actionsObj.applyWorkouts.days);
@@ -4953,6 +4955,29 @@
       searchDishInAI,
       addSearchedDishToDiary,
       openGramModal,
+      closeGramModal,
+      setGramPreset,
+      syncGramModalFromInput,
+      syncGramModalFromSlider,
+      confirmAddGramItem,
+      saveCurrentDayNote,
+      toggleDayMood,
+      selectHistoryNoteDate,
+      openLightbox,
+      closeLightbox,
+      openSettingsModal,
+      closeSettingsModal,
+      saveSettingsGoals,
+      saveSettingsModelMode,
+      saveSettingsApiKey,
+      handleResetAllData,
+      exportBackupJSON,
+      importBackupJSON,
+      downloadStandaloneAppHTML,
+      downloadNetlifyZipBundle,
+      triggerToastUndo
+    });
+
     function scrollFocusedInputIntoView(targetEl) {
       if (!targetEl || !['INPUT', 'TEXTAREA', 'SELECT'].includes(targetEl.tagName)) return;
       if (targetEl.id === 'chatComposerInput') {
@@ -4961,9 +4986,13 @@
       }
       const scrollParent = targetEl.closest('#view-workouts, #view-nutrition, #settingsModal, #gramModal');
       if (scrollParent) {
-        try {
-          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-        } catch (e) {}
+        const parentRect = scrollParent.getBoundingClientRect();
+        const targetRect = targetEl.getBoundingClientRect();
+        const desiredTop = parentRect.top + parentRect.height * 0.35;
+        const delta = targetRect.top - desiredTop;
+        if (Math.abs(delta) > 12) {
+          scrollParent.scrollTop += delta;
+        }
       }
     }
 
