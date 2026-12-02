@@ -344,6 +344,23 @@
       padding: 9px 11px;
     }
 
+    /* 8. Daily Chat Thread Tabs Strip */
+    .chat-thread-tab {
+      background-color: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .chat-thread-tab.is-active {
+      background-color: var(--accent) !important;
+      color: var(--accent-fg) !important;
+      border-color: var(--accent) !important;
+      font-weight: 700;
+    }
+
     /* Custom Range Slider in Pure Monochrome */
     input[type="range"].mono-slider {
       -webkit-appearance: none;
@@ -465,9 +482,45 @@
     <div id="adminCustomWidgetSlot" class="hidden shrink-0"></div>
 
     <!-- ===================================================================
-         TAB 1: ЧАТ С ИИ (MULTIMODAL AI COACH)
+         TAB 1: ЧАТ С ИИ (MULTIMODAL AI COACH + DAILY THREAD TABS)
          =================================================================== -->
     <section id="view-chat" class="app-view flex-1 flex flex-col min-h-0 relative mono-dot-canvas">
+
+      <!-- Daily Chat Thread Tabs Bar (Directly under MONOLITH // AI) -->
+      <div id="chatThreadsHeaderBar" class="shrink-0 z-20 bg-white border-b border-[#E4E4E7] px-3 py-2 space-y-2">
+        <div class="flex items-center gap-1.5">
+          <div id="chatThreadsStrip" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <!-- Rendered dynamically -->
+          </div>
+          <button type="button" onclick="createNewTopicChatThread()" title="Новый чат" aria-label="Новый чат" class="w-7 h-7 rounded-lg bg-[#F5F5F7] border border-[#E4E4E7] text-[#09090B] font-mono-num text-sm font-bold flex items-center justify-center shrink-0 active:scale-95">
+            +
+          </button>
+          <button type="button" onclick="toggleThreadActionsBar()" title="Управление вкладкой" aria-label="Управление вкладкой" class="w-7 h-7 rounded-lg bg-[#F5F5F7] border border-[#E4E4E7] text-[#09090B] font-mono-num text-xs font-bold flex items-center justify-center shrink-0 active:scale-95">
+            •••
+          </button>
+        </div>
+
+        <!-- Thread Management Drawer (Pin / Rename / Delete) -->
+        <div id="chatThreadActionsPanel" class="hidden pt-1.5 border-t border-[#F5F5F7] space-y-2">
+          <div id="chatThreadActionButtons" class="grid grid-cols-3 gap-1.5">
+            <button type="button" id="threadPinToggleBtn" onclick="togglePinActiveChatThread()" class="btn-mono-subtle py-1.5 px-2 text-[11px] flex items-center justify-center gap-1">
+              📌 Закрепить
+            </button>
+            <button type="button" onclick="openRenameChatThreadForm()" class="btn-mono-subtle py-1.5 px-2 text-[11px] flex items-center justify-center gap-1">
+              ✎ Имя
+            </button>
+            <button type="button" onclick="deleteActiveChatThread()" class="btn-mono-subtle py-1.5 px-2 text-[11px] flex items-center justify-center gap-1">
+              ✕ Удалить
+            </button>
+          </div>
+
+          <form id="chatThreadRenameForm" onsubmit="submitRenameChatThread(event)" class="hidden flex items-center gap-1.5">
+            <input type="text" id="chatThreadRenameInput" maxlength="32" placeholder="Название вкладки..." class="flex-1 rounded-lg bg-[#F5F5F7] border border-[#09090B] px-2.5 py-1.5 text-xs font-semibold text-[#09090B] outline-none" />
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#09090B] text-white text-xs font-bold">OK</button>
+            <button type="button" onclick="closeRenameChatThreadForm()" class="px-2 py-1.5 rounded-lg bg-[#F5F5F7] text-[#71717A] text-xs font-bold">✕</button>
+          </form>
+        </div>
+      </div>
 
       <!-- Drag & Drop Overlay -->
       <div id="chatDropZone" class="hidden absolute inset-0 z-40 bg-white/95 border-2 border-dashed border-[#09090B] m-3 rounded-3xl flex flex-col items-center justify-center p-6 text-center pointer-events-none">
@@ -549,9 +602,9 @@
     </section>
 
     <!-- ===================================================================
-         TAB 2: ТРЕНИРОВКИ (WORKOUT PLANNER, TRACKER & REST TIMER)
+         TAB 2: ТРЕНИРОВКИ (WORKOUT PLANNER, TRACKER, REST TIMER & ARCHIVE TABLE)
          =================================================================== -->
-    <section id="view-workouts" class="app-view hidden flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-4 bg-white">
+    <section id="view-workouts" class="app-view hidden flex-1 overflow-y-auto px-4 pt-4 pb-36 space-y-4 bg-white">
 
       <!-- Interactive Rest Timer -->
       <div id="restTimerCard" class="rounded-2xl bg-[#09090B] text-white p-4 shadow-[0_10px_28px_rgba(9,9,11,0.16)] transition-all">
@@ -673,7 +726,7 @@
               </div>
               <div>
                 <label class="block text-[10px] font-semibold text-[#71717A] mb-1">Повторения</label>
-                <input type="text" id="exFormReps" value="8-10" class="font-mono-num w-full rounded-xl bg-[#F5F5F7] border border-[#E4E4E7] focus:border-[#09090B] px-2.5 py-2 text-xs font-bold text-[#09090B] outline-none" />
+                <input type="text" id="exFormReps" value="5-8" class="font-mono-num w-full rounded-xl bg-[#F5F5F7] border border-[#E4E4E7] focus:border-[#09090B] px-2.5 py-2 text-xs font-bold text-[#09090B] outline-none" />
               </div>
               <div>
                 <label class="block text-[10px] font-semibold text-[#71717A] mb-1">Вес (кг)</label>
@@ -687,13 +740,68 @@
             </div>
           </form>
         </div>
+
+        <!-- Complete & Log Workout Action -->
+        <div class="pt-1">
+          <button type="button" onclick="commitCurrentWorkoutToHistoryTable()" class="btn-mono-subtle w-full py-2.5 px-4 text-xs flex items-center justify-center gap-2">
+            <span>✓ Зафиксировать выполненное в таблицу архива</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Completed Workouts History Table ("В закромах") -->
+      <div class="rounded-2xl bg-[#F5F5F7] border border-[#E4E4E7] p-3.5 space-y-3">
+        <button type="button" onclick="toggleWorkoutHistoryDrawer()" class="w-full flex items-center justify-between gap-2 text-left">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-lg bg-[#09090B] text-white font-mono-num text-xs font-bold flex items-center justify-center shrink-0">⊞</span>
+            <div class="min-w-0">
+              <div class="font-display text-xs font-extrabold text-[#09090B] truncate">Таблица выполненных тренировок</div>
+              <div id="workoutHistorySubtitle" class="font-mono-num text-[10px] text-[#71717A]">0 записей в архиве</div>
+            </div>
+          </div>
+          <span id="workoutHistoryChevron" class="font-mono-num text-xs font-bold text-[#09090B] px-2 py-1 rounded-lg bg-white border border-[#E4E4E7]">Открыть</span>
+        </button>
+
+        <div id="workoutHistoryDrawerBody" class="hidden pt-2.5 border-t border-[#E4E4E7] space-y-3">
+          <!-- Summary Stats -->
+          <div id="workoutHistoryStatsRow" class="grid grid-cols-3 gap-1.5">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Filter & CSV Export -->
+          <div class="flex items-center gap-2">
+            <input type="text" id="workoutHistoryFilterInput" oninput="renderWorkoutHistoryTable()" placeholder="Фильтр по упражнению или дате..." class="flex-1 rounded-xl bg-white border border-[#E4E4E7] focus:border-[#09090B] px-3 py-2 text-xs text-[#09090B] outline-none" />
+            <button type="button" onclick="exportWorkoutHistoryCSV()" class="btn-mono-outline px-3 py-2 rounded-xl text-[11px] shrink-0">
+              ↓ CSV
+            </button>
+          </div>
+
+          <!-- Responsive Scrollable Table -->
+          <div class="rounded-xl bg-white border border-[#E4E4E7] overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[390px]">
+              <thead>
+                <tr class="bg-[#09090B] text-white font-mono-num text-[10px] uppercase">
+                  <th class="py-2 px-2.5">Дата</th>
+                  <th class="py-2 px-2">Упражнение</th>
+                  <th class="py-2 px-2 text-center">Подх×Повт</th>
+                  <th class="py-2 px-2 text-right">Вес</th>
+                  <th class="py-2 px-2 text-right">Тоннаж</th>
+                  <th class="py-2 px-1.5"></th>
+                </tr>
+              </thead>
+              <tbody id="workoutHistoryTableBody" class="divide-y divide-[#E4E4E7] text-[11px]">
+                <!-- Rendered dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- ===================================================================
          TAB 3: КБЖУ И СОВЕТНИК (NUTRITION, ADVISOR, REFERENCE & DAILY NOTES)
          =================================================================== -->
-    <section id="view-nutrition" class="app-view hidden flex-1 overflow-y-auto px-4 pt-4 pb-6 space-y-4 bg-white">
+    <section id="view-nutrition" class="app-view hidden flex-1 overflow-y-auto px-4 pt-4 pb-36 space-y-4 bg-white">
 
       <!-- Date Switcher -->
       <div class="rounded-2xl bg-[#F5F5F7] border border-[#E4E4E7] p-1.5 flex items-center justify-between">
@@ -1065,6 +1173,9 @@
         <!-- Export / Import JSON & Reset -->
         <div class="space-y-2 pt-3 border-t border-[#E4E4E7]">
           <span class="font-display text-xs font-extrabold uppercase tracking-wider text-[#09090B] block">Установка, копия и сброс</span>
+          <button type="button" onclick="openWorkoutHistoryFromSettings()" class="btn-mono-subtle w-full py-2.5 px-3 text-xs">
+            ⊞ Открыть таблицу выполненных тренировок
+          </button>
           <button type="button" onclick="forceRefreshAppFromServer()" class="btn-mono-primary w-full py-2.5 px-3 text-xs">
             ↻ Обновить приложение с GitHub
           </button>
@@ -1114,7 +1225,7 @@
     // =========================================================================
     // 1. VERSIONING, STORAGE KEYS & DEFAULT CONFIGURATIONS
     // =========================================================================
-    const APP_BUILD_VERSION = '2026.12.01.7';
+    const APP_BUILD_VERSION = '2026.12.02.1';
 
     function forceRefreshAppFromServer() {
       if (typeof showMonoToast === 'function') {
@@ -1152,7 +1263,10 @@
       API_KEY: 'monolith_ai_v1_apikey',
       MODEL_MODE: 'monolith_ai_v1_model_mode',
       WORKOUTS: 'monolith_ai_v1_workouts',
+      WORKOUT_HISTORY: 'monolith_ai_v1_workout_history',
       CHAT: 'monolith_ai_v1_chat',
+      CHAT_THREADS: 'monolith_ai_v1_chat_threads',
+      ACTIVE_THREAD: 'monolith_ai_v1_active_thread',
       NUTRITION: 'monolith_ai_v1_nutrition',
       NOTES: 'monolith_ai_v1_notes',
       GOALS: 'monolith_ai_v1_goals',
@@ -1257,7 +1371,11 @@
       activeSubTab: 'diary',
       activeDateKey: getTodayDateKey(),
       workouts: [],
+      workoutHistory: [],
+      workoutHistoryExpanded: false,
       activeWorkoutDayId: null,
+      chatThreads: [],
+      activeThreadId: null,
       messages: [],
       queuedAttachments: [],
       isGenerating: false,
@@ -1304,9 +1422,48 @@
       return `${parts[2]} ${months[parts[1] - 1]} ${parts[0]}`;
     }
 
+    function formatShortDateTab(dateKey) {
+      const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+      const parts = String(dateKey || '').split('-').map(Number);
+      if (parts.length !== 3 || !parts[1] || !parts[2]) return dateKey;
+      return `${parts[2]} ${months[parts[1] - 1]}`;
+    }
+
     function getTimeHHMM() {
       const now = new Date();
       return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function buildDefaultWelcomeMessage() {
+      return {
+        id: 'msg_welcome_0',
+        role: 'bot',
+        text: 'Добро пожаловать в **MONOLITH // AI**.\n\nЯ интегрирован прямо в твоё приложение и управляю всеми его разделами:\n• **КБЖУ и сводка:** отправь фото еды или напиши *«добавь это»* — я сразу запишу позиции в дневник дня.\n• **Тренировки:** помогу составить или изменить сплит (с упором на силовые) и сохраню прогресс.\n• **Заметки и биометрия:** зафиксирую вес утром, сон и самочувствие.',
+        time: getTimeHHMM()
+      };
+    }
+
+    function ensureDailyChatThreadExists(switchToToday = false) {
+      const todayKey = getTodayDateKey();
+      let todayThread = state.chatThreads.find(t => t.dateKey === todayKey && !t.isExtraTopic);
+      if (!todayThread) {
+        todayThread = {
+          id: 'thread_' + todayKey + '_' + Math.random().toString(36).slice(2, 6),
+          dateKey: todayKey,
+          title: formatShortDateTab(todayKey),
+          customTitle: null,
+          pinned: false,
+          isExtraTopic: false,
+          createdAt: Date.now(),
+          messages: [buildDefaultWelcomeMessage()]
+        };
+        state.chatThreads.unshift(todayThread);
+      }
+      if (switchToToday || !state.activeThreadId || !state.chatThreads.some(t => t.id === state.activeThreadId)) {
+        state.activeThreadId = todayThread.id;
+      }
+      const active = state.chatThreads.find(t => t.id === state.activeThreadId) || todayThread;
+      state.messages = active.messages;
     }
 
     function escapeHTML(str) {
@@ -1358,25 +1515,54 @@
       }
 
       try {
-        const savedChat = localStorage.getItem(STORE.CHAT);
-        if (savedChat) {
-          const parsed = JSON.parse(savedChat);
-          state.messages = Array.isArray(parsed) ? parsed : [];
+        const savedHistory = localStorage.getItem(STORE.WORKOUT_HISTORY);
+        if (savedHistory) {
+          const parsedHist = JSON.parse(savedHistory);
+          state.workoutHistory = Array.isArray(parsedHist) ? parsedHist : [];
         }
       } catch (err) {
-        state.messages = [];
+        state.workoutHistory = [];
       }
 
-      if (state.messages.length === 0) {
-        state.messages = [
-          {
-            id: 'msg_welcome_0',
-            role: 'bot',
-            text: 'Добро пожаловать в **MONOLITH // AI**.\n\nЯ интегрирован прямо в твоё приложение и управляю всеми его разделами:\n• **КБЖУ и сводка:** отправь фото еды или напиши *«добавь это»* — я сразу запишу позиции в дневник дня.\n• **Тренировки:** помогу составить или изменить сплит и перенесу его в трекер.\n• **Заметки и биометрия:** зафиксирую вес утром, сон и самочувствие.\n\nПросто пиши запрос в свободной форме или прикрепляй фото.',
-            time: getTimeHHMM()
-          }
-        ];
+      try {
+        const savedThreads = localStorage.getItem(STORE.CHAT_THREADS);
+        if (savedThreads) {
+          const parsedThreads = JSON.parse(savedThreads);
+          state.chatThreads = Array.isArray(parsedThreads) ? parsedThreads : [];
+        }
+        const savedActiveThread = localStorage.getItem(STORE.ACTIVE_THREAD);
+        if (savedActiveThread) state.activeThreadId = savedActiveThread;
+      } catch (err) {
+        state.chatThreads = [];
       }
+
+      // Seamless migration from legacy single chat into daily chat threads
+      if (state.chatThreads.length === 0) {
+        let legacyMessages = [];
+        try {
+          const savedChat = localStorage.getItem(STORE.CHAT);
+          if (savedChat) {
+            const parsed = JSON.parse(savedChat);
+            if (Array.isArray(parsed)) legacyMessages = parsed;
+          }
+        } catch (err) {}
+
+        const todayKey = getTodayDateKey();
+        const initialThread = {
+          id: 'thread_' + todayKey + '_main',
+          dateKey: todayKey,
+          title: formatShortDateTab(todayKey),
+          customTitle: null,
+          pinned: false,
+          isExtraTopic: false,
+          createdAt: Date.now(),
+          messages: legacyMessages.length > 0 ? legacyMessages : [buildDefaultWelcomeMessage()]
+        };
+        state.chatThreads = [initialThread];
+        state.activeThreadId = initialThread.id;
+      }
+
+      ensureDailyChatThreadExists(false);
 
       try {
         const savedNutri = localStorage.getItem(STORE.NUTRITION);
@@ -1413,17 +1599,37 @@
     function saveWorkouts() {
       try { localStorage.setItem(STORE.WORKOUTS, JSON.stringify(state.workouts)); } catch (e) {}
     }
+    function saveWorkoutHistory() {
+      try { localStorage.setItem(STORE.WORKOUT_HISTORY, JSON.stringify(state.workoutHistory)); } catch (e) {}
+    }
     function saveChat() {
       try {
-        const slim = state.messages.slice(-60).map(m => ({
-          ...m,
-          attachments: (m.attachments || []).map(a => ({
-            name: a.name,
-            kind: a.kind,
-            previewUrl: a.kind === 'image' && a.previewUrl && a.previewUrl.length < 180000 ? a.previewUrl : null
+        const activeThread = state.chatThreads.find(t => t.id === state.activeThreadId);
+        if (activeThread) {
+          activeThread.messages = state.messages.slice(-60).map(m => ({
+            ...m,
+            attachments: (m.attachments || []).map(a => ({
+              name: a.name,
+              kind: a.kind,
+              previewUrl: a.kind === 'image' && a.previewUrl && a.previewUrl.length < 180000 ? a.previewUrl : null
+            }))
+          }));
+        }
+        const slimThreads = state.chatThreads.slice(0, 45).map(t => ({
+          ...t,
+          messages: (t.messages || []).slice(-60).map(m => ({
+            ...m,
+            attachments: (m.attachments || []).map(a => ({
+              name: a.name,
+              kind: a.kind,
+              previewUrl: a.kind === 'image' && a.previewUrl && a.previewUrl.length < 180000 ? a.previewUrl : null
+            }))
           }))
         }));
-        localStorage.setItem(STORE.CHAT, JSON.stringify(slim));
+        localStorage.setItem(STORE.CHAT_THREADS, JSON.stringify(slimThreads));
+        if (state.activeThreadId) {
+          localStorage.setItem(STORE.ACTIVE_THREAD, state.activeThreadId);
+        }
       } catch (e) {}
     }
     function saveNutrition() {
@@ -1440,7 +1646,172 @@
     }
 
     // =========================================================================
-    // 5. TOAST NOTIFICATIONS (REPLACES ALERT/CONFIRM)
+    // 5. DAILY CHAT THREAD TABS MANAGEMENT (PIN, RENAME, DELETE, AUTO-DATE)
+    // =========================================================================
+    function getSortedChatThreads() {
+      return [...state.chatThreads].sort((a, b) => {
+        if (Boolean(a.pinned) !== Boolean(b.pinned)) {
+          return a.pinned ? -1 : 1;
+        }
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+    }
+
+    function renderChatThreadsBar() {
+      const strip = document.getElementById('chatThreadsStrip');
+      if (!strip) return;
+
+      const sorted = getSortedChatThreads();
+      const todayKey = getTodayDateKey();
+
+      strip.innerHTML = sorted
+        .map(t => {
+          const isAct = t.id === state.activeThreadId;
+          const label = t.customTitle || (t.dateKey === todayKey && !t.isExtraTopic ? `Сегодня · ${t.title}` : t.title);
+          return `
+            <button type="button" onclick="selectChatThread('${t.id}')" class="chat-thread-tab shrink-0 px-2.5 py-1.5 text-[11px] flex items-center gap-1 ${isAct ? 'is-active' : ''}">
+              ${t.pinned ? '<span class="text-[10px]">📌</span>' : ''}
+              <span class="truncate max-w-[130px]">${escapeHTML(label)}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      const activeThread = state.chatThreads.find(t => t.id === state.activeThreadId);
+      const pinBtn = document.getElementById('threadPinToggleBtn');
+      if (pinBtn && activeThread) {
+        pinBtn.textContent = activeThread.pinned ? '📌 Открепить' : '📌 Закрепить';
+      }
+    }
+
+    function selectChatThread(threadId) {
+      if (state.isGenerating) return;
+      if (state.activeThreadId === threadId) {
+        toggleThreadActionsBar();
+        return;
+      }
+      const target = state.chatThreads.find(t => t.id === threadId);
+      if (!target) return;
+
+      state.activeThreadId = target.id;
+      state.messages = target.messages;
+      closeRenameChatThreadForm();
+      const panel = document.getElementById('chatThreadActionsPanel');
+      if (panel) panel.classList.add('hidden');
+      saveChat();
+      renderChatThreadsBar();
+      renderChatStream();
+    }
+
+    function createNewTopicChatThread() {
+      if (state.isGenerating) return;
+      const todayKey = getTodayDateKey();
+      const sameDayCount = state.chatThreads.filter(t => t.dateKey === todayKey).length;
+      const baseTitle = formatShortDateTab(todayKey);
+      const newThread = {
+        id: 'thread_' + todayKey + '_' + Date.now(),
+        dateKey: todayKey,
+        title: sameDayCount > 0 ? `${baseTitle} (${sameDayCount + 1})` : baseTitle,
+        customTitle: null,
+        pinned: false,
+        isExtraTopic: true,
+        createdAt: Date.now(),
+        messages: [buildDefaultWelcomeMessage()]
+      };
+      state.chatThreads.unshift(newThread);
+      state.activeThreadId = newThread.id;
+      state.messages = newThread.messages;
+      saveChat();
+      renderChatThreadsBar();
+      renderChatStream();
+      showMonoToast(`Создана вкладка «${newThread.title}»`);
+    }
+
+    function toggleThreadActionsBar() {
+      const panel = document.getElementById('chatThreadActionsPanel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      closeRenameChatThreadForm();
+      renderChatThreadsBar();
+    }
+
+    function togglePinActiveChatThread() {
+      const active = state.chatThreads.find(t => t.id === state.activeThreadId);
+      if (!active) return;
+      active.pinned = !active.pinned;
+      saveChat();
+      renderChatThreadsBar();
+      showMonoToast(active.pinned ? 'Вкладка закреплена' : 'Вкладка откреплена');
+    }
+
+    function openRenameChatThreadForm() {
+      const active = state.chatThreads.find(t => t.id === state.activeThreadId);
+      if (!active) return;
+      const btns = document.getElementById('chatThreadActionButtons');
+      const form = document.getElementById('chatThreadRenameForm');
+      const inp = document.getElementById('chatThreadRenameInput');
+      if (btns) btns.classList.add('hidden');
+      if (form) form.classList.remove('hidden');
+      if (inp) {
+        inp.value = active.customTitle || active.title || '';
+        inp.focus();
+      }
+    }
+
+    function closeRenameChatThreadForm() {
+      const btns = document.getElementById('chatThreadActionButtons');
+      const form = document.getElementById('chatThreadRenameForm');
+      if (btns) btns.classList.remove('hidden');
+      if (form) form.classList.add('hidden');
+    }
+
+    function submitRenameChatThread(e) {
+      if (e) e.preventDefault();
+      const active = state.chatThreads.find(t => t.id === state.activeThreadId);
+      const inp = document.getElementById('chatThreadRenameInput');
+      if (!active || !inp) return;
+      const val = inp.value.trim();
+      active.customTitle = val || null;
+      closeRenameChatThreadForm();
+      const panel = document.getElementById('chatThreadActionsPanel');
+      if (panel) panel.classList.add('hidden');
+      saveChat();
+      renderChatThreadsBar();
+      showMonoToast(val ? `Переименовано: ${val}` : 'Возвращено название по дате');
+    }
+
+    function deleteActiveChatThread() {
+      const idx = state.chatThreads.findIndex(t => t.id === state.activeThreadId);
+      if (idx === -1) return;
+      const removed = state.chatThreads[idx];
+      state.chatThreads.splice(idx, 1);
+
+      if (state.chatThreads.length === 0) {
+        ensureDailyChatThreadExists(true);
+      } else {
+        const nextThread = getSortedChatThreads()[0];
+        state.activeThreadId = nextThread.id;
+        state.messages = nextThread.messages;
+      }
+
+      const panel = document.getElementById('chatThreadActionsPanel');
+      if (panel) panel.classList.add('hidden');
+      saveChat();
+      renderChatThreadsBar();
+      renderChatStream();
+
+      showMonoToast(`Вкладка «${removed.customTitle || removed.title}» удалена`, () => {
+        state.chatThreads.splice(idx, 0, removed);
+        state.activeThreadId = removed.id;
+        state.messages = removed.messages;
+        saveChat();
+        renderChatThreadsBar();
+        renderChatStream();
+      });
+    }
+
+    // =========================================================================
+    // 6. TOAST NOTIFICATIONS (REPLACES ALERT/CONFIRM)
     // =========================================================================
     function showMonoToast(message, undoCallback = null) {
       const toast = document.getElementById('monoToast');
@@ -2088,15 +2459,15 @@
         saveGoals();
         renderNutritionView();
         receipt.updatedGoals = { ...state.goals };
-      }
-
-      // 4. Direct Workout Program Save
+      // 4. Direct Workout Program Smart Merge (NEVER wipes checkmarks or other days!)
       if (actionsObj.applyWorkouts && Array.isArray(actionsObj.applyWorkouts.days) && actionsObj.applyWorkouts.days.length > 0) {
-        state.workouts = normalizeWorkoutDays(actionsObj.applyWorkouts.days);
-        state.activeWorkoutDayId = state.workouts[0]?.id || null;
+        state.workouts = mergeWorkoutDaysSmart(state.workouts, actionsObj.applyWorkouts.days);
+        if (!state.activeWorkoutDayId || !state.workouts.some(d => d.id === state.activeWorkoutDayId)) {
+          state.activeWorkoutDayId = state.workouts[0]?.id || null;
+        }
         saveWorkouts();
         renderWorkoutsView();
-        receipt.appliedWorkoutsCount = state.workouts.length;
+        receipt.appliedWorkoutsCount = actionsObj.applyWorkouts.days.length;
       }
 
       // 5. Direct Daily Note / Biometrics Update
@@ -2371,8 +2742,10 @@
       }
 
       if (patch.workouts && Array.isArray(patch.workouts.days) && patch.workouts.days.length > 0) {
-        state.workouts = normalizeWorkoutDays(patch.workouts.days);
-        state.activeWorkoutDayId = state.workouts[0]?.id || null;
+        state.workouts = mergeWorkoutDaysSmart(state.workouts, patch.workouts.days);
+        if (!state.activeWorkoutDayId || !state.workouts.some(d => d.id === state.activeWorkoutDayId)) {
+          state.activeWorkoutDayId = state.workouts[0]?.id || null;
+        }
         saveWorkouts();
       }
 
@@ -2383,6 +2756,10 @@
     async function submitChatMessage(e) {
       if (e) e.preventDefault();
       if (state.isGenerating) return;
+
+      // Ensure if a new calendar day started while app was open, today's tab exists
+      ensureDailyChatThreadExists(false);
+      renderChatThreadsBar();
 
       const input = document.getElementById('chatComposerInput');
       const popup = document.getElementById('attachPopup');
@@ -2664,8 +3041,9 @@
             '- Если прикреплено несколько фото (например, тарелка с едой И бутылка протеинового смузи), внимательно изучи КАЖДОЕ фото, считай все цифры с этикеток и оцени вес блюд, и либо добавь каждую позицию отдельным элементом в `actions.addMeals` (если просили добавить), либо укажи сумму в `foodPayload`.',
             '- Если пользователь просит обновить цель КБЖУ — заполни `actions.setGoals`.',
             '- Если пользователь просит записать утренний вес, сон или заметку — заполни `actions.updateNote`.',
-            '- Если пользователь просит составить программу тренировок, но еще не назвал цель, приоритетные мышцы, график (сколько раз в неделю) и место (зал/дом) — сначала задай 3–4 коротких вопроса и НЕ придумывай программу наугад.',
-            '- Когда программа тренировок готова и пользователь согласовал её — передай её в `workoutPayload` (или в `actions.applyWorkouts`, если пользователь прямо сказал «запиши в тренировки»).'
+            '- СИЛОВОЙ ДИАПАЗОН ПОВТОРЕНИЙ: Если упор идёт на силу или базовые многосуставные упражнения (жим лёжа, приседания, тяги, армейский жим, брусья/подтягивания с весом), НИКОГДА не ставь 12–15 повторений! Назначай **3–6 повторений** (тяжёлая сила, 4–5 подходов) или **6–8 повторений** (силовая база, 3–4 подхода).',
+            '- СОХРАНЕНИЕ ОСТАЛЬНЫХ ДНЕЙ И ГАЛОЧЕК ПРИ ПРАВКЕ ТРЕНИРОВКИ: Когда пользователь просит внести изменения в сегодняшнюю тренировку или в конкретный день (например, Понедельник), передавай в `actions.applyWorkouts.days` (или `workoutPayload.days`) ТОЛЬКО этот изменяемый день с его точным названием! Не трогай и не удаляй остальные дни недели (четверг, пятницу и др.) — приложение само объединит изменения и сохранит галочки уже выполненных упражнений.',
+            '- Если пользователь просит составить программу с нуля, но еще не назвал цель, приоритетные мышцы, график (сколько раз в неделю) и место (зал/дом) — сначала задай 3–4 коротких вопроса и НЕ придумывай программу наугад.'
           ].join('\n');
 
           const todayEntries = state.nutritionByDate[state.activeDateKey] || [];
@@ -2688,8 +3066,11 @@
               : 'Список записей в дневнике за сегодня: пусто (0 записей).',
             `Заметки за сегодня: вес=${todayNote.weight || 'не указан'}, сон=${todayNote.sleep || 'не указан'}, состояние=${todayNote.mood || 'не указано'}.`,
             state.workouts.length > 0
-              ? `Текущая программа тренировок во вкладке «Тренировки»: ${JSON.stringify(state.workouts)}`
+              ? `Текущая программа тренировок во вкладке «Тренировки» (активный день ID=${state.activeWorkoutDayId}): ${JSON.stringify(state.workouts)}`
               : 'Вкладка «Тренировки»: программа пока пуста.',
+            state.workoutHistory.length > 0
+              ? `Архив выполненных тренировок (последние записи): ${JSON.stringify(state.workoutHistory.slice(0, 12))}`
+              : 'Архив выполненных тренировок: пока пуст.',
             `=== ИСТОРИЯ ЧАТА ===\n${historyText}`,
             effectiveText ? `=== НОВОЕ СООБЩЕНИЕ ПОЛЬЗОВАТЕЛЯ ===\n${effectiveText}` : '=== ПОЛЬЗОВАТЕЛЬ ОТПРАВИЛ ВЛОЖЕНИЯ БЕЗ ТЕКСТА ==='
           ].join('\n');
@@ -2921,13 +3302,77 @@
         exercises: (day.exercises || []).map((ex, eIdx) => ({
           id: 'ex_' + Date.now() + '_' + dIdx + '_' + eIdx + '_' + Math.random().toString(36).slice(2, 6),
           name: String(ex.name || 'Упражнение'),
-          sets: String(ex.sets || '3'),
-          reps: String(ex.reps || '10'),
+          sets: String(ex.sets || '4'),
+          reps: String(ex.reps || '5-8'),
           weight: Number(ex.weight) || 0,
           notes: String(ex.notes || ''),
-          done: false
+          done: Boolean(ex.done)
         }))
       }));
+    }
+
+    function normalizeDayTitleKey(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[^a-zа-яё0-9]+/gi, ' ')
+        .trim();
+    }
+
+    function mergeExercisesPreservingDone(oldExercises, newExercises) {
+      const oldList = Array.isArray(oldExercises) ? oldExercises : [];
+      return (newExercises || []).map((ex, eIdx) => {
+        const normName = normalizeDayTitleKey(ex.name);
+        const matchedOld = oldList.find(o => {
+          const oNorm = normalizeDayTitleKey(o.name);
+          return oNorm === normName || (normName.length > 4 && (oNorm.includes(normName) || normName.includes(oNorm)));
+        });
+        return {
+          id: matchedOld?.id || ('ex_' + Date.now() + '_' + eIdx + '_' + Math.random().toString(36).slice(2, 6)),
+          name: String(ex.name || 'Упражнение'),
+          sets: String(ex.sets || matchedOld?.sets || '4'),
+          reps: String(ex.reps || matchedOld?.reps || '5-8'),
+          weight: ex.weight !== undefined && ex.weight !== null ? Number(ex.weight) : (matchedOld?.weight || 0),
+          notes: ex.notes !== undefined ? String(ex.notes || '') : (matchedOld?.notes || ''),
+          done: matchedOld ? Boolean(matchedOld.done) : Boolean(ex.done)
+        };
+      });
+    }
+
+    function mergeWorkoutDaysSmart(existingDays, incomingDays) {
+      const current = Array.isArray(existingDays) ? JSON.parse(JSON.stringify(existingDays)) : [];
+      const incoming = Array.isArray(incomingDays) ? incomingDays : [];
+      if (incoming.length === 0) return current;
+      if (current.length === 0) return normalizeWorkoutDays(incoming);
+
+      for (let i = 0; i < incoming.length; i++) {
+        const incDay = incoming[i];
+        const incKey = normalizeDayTitleKey(incDay.title);
+
+        let targetIdx = current.findIndex(d => normalizeDayTitleKey(d.title) === incKey);
+        if (targetIdx === -1 && incKey.length >= 4) {
+          targetIdx = current.findIndex(d => {
+            const dk = normalizeDayTitleKey(d.title);
+            return dk.includes(incKey) || incKey.includes(dk);
+          });
+        }
+        // If AI updated 1 single day ("сегодняшнюю тренировку") and slightly changed its title, map to the currently open day
+        if (targetIdx === -1 && incoming.length === 1 && state.activeWorkoutDayId) {
+          targetIdx = current.findIndex(d => d.id === state.activeWorkoutDayId);
+        }
+
+        if (targetIdx !== -1) {
+          const oldDay = current[targetIdx];
+          current[targetIdx] = {
+            ...oldDay,
+            title: String(incDay.title || oldDay.title),
+            exercises: mergeExercisesPreservingDone(oldDay.exercises, incDay.exercises)
+          };
+        } else {
+          const added = normalizeWorkoutDays([incDay])[0];
+          current.push(added);
+        }
+      }
+      return current;
     }
 
     function applyWorkoutPayloadFromMessage(msgId) {
@@ -2935,11 +3380,13 @@
       if (!msg || !msg.workoutPayload || !Array.isArray(msg.workoutPayload.days)) return;
 
       const prevBackup = JSON.parse(JSON.stringify(state.workouts));
-      state.workouts = normalizeWorkoutDays(msg.workoutPayload.days);
-      state.activeWorkoutDayId = state.workouts[0]?.id || null;
+      state.workouts = mergeWorkoutDaysSmart(state.workouts, msg.workoutPayload.days);
+      if (!state.activeWorkoutDayId || !state.workouts.some(d => d.id === state.activeWorkoutDayId)) {
+        state.activeWorkoutDayId = state.workouts[0]?.id || null;
+      }
       saveWorkouts();
       switchAppTab('workouts');
-      showMonoToast('Программа добавлена в раздел «Тренировки»', () => {
+      showMonoToast('Изменения внесены (прогресс и остальные дни сохранены)', () => {
         state.workouts = prevBackup;
         state.activeWorkoutDayId = state.workouts[0]?.id || null;
         saveWorkouts();
@@ -3187,8 +3634,8 @@
       day.exercises.push({
         id: 'ex_' + Date.now(),
         name,
-        sets: document.getElementById('exFormSets').value.trim() || '3',
-        reps: document.getElementById('exFormReps').value.trim() || '10',
+        sets: document.getElementById('exFormSets').value.trim() || '4',
+        reps: document.getElementById('exFormReps').value.trim() || '5-8',
         weight: Number(document.getElementById('exFormWeight').value) || 0,
         notes: document.getElementById('exFormNotes').value.trim(),
         done: false
@@ -3202,6 +3649,197 @@
       showMonoToast('Упражнение добавлено');
     }
 
+    function syncExerciseToWorkoutHistory(day, ex) {
+      if (!day || !ex) return;
+      const dateKey = getTodayDateKey();
+      const existingIdx = state.workoutHistory.findIndex(
+        h => h.dateKey === dateKey && h.exerciseId === ex.id
+      );
+
+      if (!ex.done) {
+        if (existingIdx !== -1) {
+          state.workoutHistory.splice(existingIdx, 1);
+          saveWorkoutHistory();
+          renderWorkoutHistoryTable();
+        }
+        return;
+      }
+
+      const setsNum = parseFloat(String(ex.sets).replace(',', '.')) || 1;
+      const repsMatch = String(ex.reps).match(/\d+/g);
+      const repsNum = repsMatch ? Number(repsMatch[repsMatch.length - 1]) : 1;
+      const weightNum = Number(ex.weight) || 0;
+      const tonnage = Math.round(setsNum * repsNum * weightNum);
+
+      const record = {
+        id: existingIdx !== -1 ? state.workoutHistory[existingIdx].id : ('hist_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)),
+        dateKey,
+        dayTitle: day.title,
+        exerciseId: ex.id,
+        exerciseName: ex.name,
+        sets: String(ex.sets),
+        reps: String(ex.reps),
+        weight: weightNum,
+        tonnage,
+        loggedAt: getTimeHHMM()
+      };
+
+      if (existingIdx !== -1) {
+        state.workoutHistory[existingIdx] = record;
+      } else {
+        state.workoutHistory.unshift(record);
+      }
+      saveWorkoutHistory();
+      renderWorkoutHistoryTable();
+    }
+
+    function commitCurrentWorkoutToHistoryTable() {
+      const day = state.workouts.find(d => d.id === state.activeWorkoutDayId);
+      if (!day) return;
+      const doneList = day.exercises.filter(e => e.done);
+      if (doneList.length === 0) {
+        showMonoToast('Отметьте галочками выполненные упражнения');
+        return;
+      }
+      doneList.forEach(ex => syncExerciseToWorkoutHistory(day, ex));
+      state.workoutHistoryExpanded = true;
+      renderWorkoutHistoryTable();
+      showMonoToast(`В таблицу архива записано упражнений: ${doneList.length}`);
+    }
+
+    function toggleWorkoutHistoryDrawer() {
+      state.workoutHistoryExpanded = !state.workoutHistoryExpanded;
+      renderWorkoutHistoryTable();
+    }
+
+    function openWorkoutHistoryFromSettings() {
+      closeSettingsModal();
+      switchAppTab('workouts');
+      state.workoutHistoryExpanded = true;
+      renderWorkoutHistoryTable();
+      setTimeout(() => {
+        const body = document.getElementById('workoutHistoryDrawerBody');
+        if (body) body.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 120);
+    }
+
+    function deleteWorkoutHistoryRow(histId) {
+      const idx = state.workoutHistory.findIndex(h => h.id === histId);
+      if (idx === -1) return;
+      const removed = state.workoutHistory[idx];
+      state.workoutHistory.splice(idx, 1);
+      saveWorkoutHistory();
+      renderWorkoutHistoryTable();
+      showMonoToast(`Запись «${removed.exerciseName}» удалена из таблицы`, () => {
+        state.workoutHistory.splice(idx, 0, removed);
+        saveWorkoutHistory();
+        renderWorkoutHistoryTable();
+      });
+    }
+
+    function exportWorkoutHistoryCSV() {
+      if (state.workoutHistory.length === 0) {
+        showMonoToast('Таблица выполненных тренировок пока пуста');
+        return;
+      }
+      const header = ['Дата', 'День программы', 'Упражнение', 'Подходы', 'Повторения', 'Вес (кг)', 'Тоннаж (кг)'];
+      const rows = state.workoutHistory.map(r => [
+        r.dateKey,
+        `"${String(r.dayTitle || '').replace(/"/g, '""')}"`,
+        `"${String(r.exerciseName || '').replace(/"/g, '""')}"`,
+        `"${String(r.sets || '')}"`,
+        `"${String(r.reps || '')}"`,
+        r.weight || 0,
+        r.tonnage || 0
+      ]);
+      const csvContent = '\uFEFF' + [header.join(';'), ...rows.map(r => r.join(';'))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `monolith-workouts-table-${getTodayDateKey()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showMonoToast('Таблица тренировок (CSV) скачана');
+    }
+
+    function renderWorkoutHistoryTable() {
+      const subEl = document.getElementById('workoutHistorySubtitle');
+      const bodyDrawer = document.getElementById('workoutHistoryDrawerBody');
+      const chevron = document.getElementById('workoutHistoryChevron');
+      const statsRow = document.getElementById('workoutHistoryStatsRow');
+      const tbody = document.getElementById('workoutHistoryTableBody');
+
+      const totalCount = state.workoutHistory.length;
+      if (subEl) subEl.textContent = `${totalCount} выполненных упражнений в архиве`;
+      if (chevron) chevron.textContent = state.workoutHistoryExpanded ? 'Скрыть' : 'Открыть';
+      if (bodyDrawer) bodyDrawer.classList.toggle('hidden', !state.workoutHistoryExpanded);
+
+      if (!state.workoutHistoryExpanded) return;
+
+      const uniqueDays = new Set(state.workoutHistory.map(r => `${r.dateKey}_${r.dayTitle}`)).size;
+      const totalTonnage = state.workoutHistory.reduce((s, r) => s + (Number(r.tonnage) || 0), 0);
+
+      if (statsRow) {
+        statsRow.innerHTML = `
+          <div class="rounded-xl bg-white border border-[#E4E4E7] p-2 text-center">
+            <div class="text-[9px] font-bold text-[#71717A] uppercase">Тренировок</div>
+            <div class="font-mono-num text-xs font-extrabold text-[#09090B] mt-0.5">${uniqueDays}</div>
+          </div>
+          <div class="rounded-xl bg-white border border-[#E4E4E7] p-2 text-center">
+            <div class="text-[9px] font-bold text-[#71717A] uppercase">Упражнений</div>
+            <div class="font-mono-num text-xs font-extrabold text-[#09090B] mt-0.5">${totalCount}</div>
+          </div>
+          <div class="rounded-xl bg-white border border-[#E4E4E7] p-2 text-center">
+            <div class="text-[9px] font-bold text-[#71717A] uppercase">Тоннаж</div>
+            <div class="font-mono-num text-xs font-extrabold text-[#09090B] mt-0.5">${totalTonnage} кг</div>
+          </div>
+        `;
+      }
+
+      if (!tbody) return;
+      const query = (document.getElementById('workoutHistoryFilterInput')?.value || '').trim().toLowerCase();
+      const filtered = state.workoutHistory.filter(r =>
+        !query ||
+        String(r.exerciseName || '').toLowerCase().includes(query) ||
+        String(r.dateKey || '').includes(query) ||
+        String(r.dayTitle || '').toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-4 px-3 text-center text-xs text-[#71717A]">
+              ${totalCount === 0 ? 'Отмечайте упражнения галочкой — они автоматически попадут сюда.' : 'Ничего не найдено по фильтру.'}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered
+        .map(
+          r => `
+          <tr class="hover:bg-[#F5F5F7]/60">
+            <td class="py-2 px-2.5 font-mono-num text-[10px] text-[#71717A] whitespace-nowrap">${escapeHTML(formatShortDateTab(r.dateKey))}</td>
+            <td class="py-2 px-2 font-bold text-[#09090B]">
+              <div class="truncate max-w-[135px]">${escapeHTML(r.exerciseName)}</div>
+              <div class="text-[9px] font-normal text-[#71717A] truncate max-w-[135px]">${escapeHTML(r.dayTitle)}</div>
+            </td>
+            <td class="py-2 px-2 font-mono-num text-center text-[#09090B] whitespace-nowrap">${escapeHTML(r.sets)}×${escapeHTML(r.reps)}</td>
+            <td class="py-2 px-2 font-mono-num text-right font-bold text-[#09090B] whitespace-nowrap">${r.weight} кг</td>
+            <td class="py-2 px-2 font-mono-num text-right text-[#71717A] whitespace-nowrap">${r.tonnage}</td>
+            <td class="py-2 px-1.5 text-center">
+              <button type="button" onclick="deleteWorkoutHistoryRow('${r.id}')" class="text-[10px] text-[#A1A1AA] px-1">✕</button>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
     function toggleExerciseDone(exId) {
       const day = state.workouts.find(d => d.id === state.activeWorkoutDayId);
       if (!day) return;
@@ -3209,6 +3847,7 @@
       if (!ex) return;
       ex.done = !ex.done;
       saveWorkouts();
+      syncExerciseToWorkoutHistory(day, ex);
       renderWorkoutsView();
     }
 
@@ -3219,6 +3858,7 @@
       if (!ex) return;
       ex.weight = Math.max(0, Math.round(((Number(ex.weight) || 0) + delta) * 10) / 10);
       saveWorkouts();
+      if (ex.done) syncExerciseToWorkoutHistory(day, ex);
       renderWorkoutsView();
     }
 
@@ -3230,6 +3870,7 @@
       if (field === 'weight') ex.weight = Math.max(0, Number(value) || 0);
       else ex[field] = String(value || '').trim();
       saveWorkouts();
+      if (ex.done) syncExerciseToWorkoutHistory(day, ex);
     }
 
     function removeExercise(exId) {
@@ -3250,6 +3891,7 @@
 
     function renderWorkoutsView() {
       updateRestTimerUI();
+      renderWorkoutHistoryTable();
 
       const onboarding = document.getElementById('workoutsOnboardingCard');
       const activeArea = document.getElementById('workoutsActiveArea');
@@ -3330,11 +3972,11 @@
               </div>
 
               <div class="stepper-capsule">
-                <button type="button" onclick="adjustExerciseWeight('${ex.id}', -2.5)" class="stepper-btn border-r border-[#E4E4E7]">−</button>
+                <button type="button" onclick="adjustExerciseWeight('${ex.id}', -2)" class="stepper-btn border-r border-[#E4E4E7]">−</button>
                 <div class="px-2.5 font-mono-num text-xs font-bold text-[#09090B] min-w-[64px] text-center">
                   ${Number(ex.weight) || 0} кг
                 </div>
-                <button type="button" onclick="adjustExerciseWeight('${ex.id}', 2.5)" class="stepper-btn border-l border-[#E4E4E7]">+</button>
+                <button type="button" onclick="adjustExerciseWeight('${ex.id}', 2)" class="stepper-btn border-l border-[#E4E4E7]">+</button>
               </div>
             </div>
           </div>
@@ -4006,22 +4648,19 @@
 
       Object.values(STORE).forEach(k => localStorage.removeItem(k));
       state.workouts = [];
+      state.workoutHistory = [];
       state.activeWorkoutDayId = null;
       state.nutritionByDate = {};
       state.notesByDate = {};
       state.goals = { ...DEFAULT_GOALS };
       state.isAdminMode = false;
       state.appConfig = JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
-      state.messages = [
-        {
-          id: 'msg_welcome_0',
-          role: 'bot',
-          text: 'Все данные сброшены. Приложение готово к работе с чистого листа.',
-          time: getTimeHHMM()
-        }
-      ];
+      state.chatThreads = [];
+      state.activeThreadId = null;
+      ensureDailyChatThreadExists(true);
 
       applyAppConfigToDOM();
+      renderChatThreadsBar();
       renderChatStream();
       renderWorkoutsView();
       renderNutritionView();
@@ -4035,6 +4674,8 @@
         exportedAt: new Date().toISOString(),
         goals: state.goals,
         workouts: state.workouts,
+        workoutHistory: state.workoutHistory,
+        chatThreads: state.chatThreads,
         nutritionByDate: state.nutritionByDate,
         notesByDate: state.notesByDate,
         appConfig: state.appConfig
@@ -4063,6 +4704,17 @@
             state.workouts = data.workouts;
             state.activeWorkoutDayId = state.workouts[0]?.id || null;
             saveWorkouts();
+          }
+          if (Array.isArray(data.workoutHistory)) {
+            state.workoutHistory = data.workoutHistory;
+            saveWorkoutHistory();
+          }
+          if (Array.isArray(data.chatThreads) && data.chatThreads.length > 0) {
+            state.chatThreads = data.chatThreads;
+            ensureDailyChatThreadExists(false);
+            saveChat();
+            renderChatThreadsBar();
+            renderChatStream();
           }
           if (data.nutritionByDate) { state.nutritionByDate = data.nutritionByDate; saveNutrition(); }
           if (data.notesByDate) { state.notesByDate = data.notesByDate; saveNotes(); }
@@ -4246,6 +4898,14 @@
       resetDesignToDefault,
       switchAppTab,
       switchNutriSubTab,
+      selectChatThread,
+      createNewTopicChatThread,
+      toggleThreadActionsBar,
+      togglePinActiveChatThread,
+      openRenameChatThreadForm,
+      closeRenameChatThreadForm,
+      submitRenameChatThread,
+      deleteActiveChatThread,
       toggleAttachPopup,
       triggerFileInput,
       handleComposerResize,
@@ -4275,6 +4935,11 @@
       adjustExerciseWeight,
       updateExerciseField,
       removeExercise,
+      commitCurrentWorkoutToHistoryTable,
+      toggleWorkoutHistoryDrawer,
+      openWorkoutHistoryFromSettings,
+      deleteWorkoutHistoryRow,
+      exportWorkoutHistoryCSV,
       shiftActiveDate,
       jumpToTodayDate,
       removeLoggedMeal,
@@ -4288,28 +4953,19 @@
       searchDishInAI,
       addSearchedDishToDiary,
       openGramModal,
-      closeGramModal,
-      setGramPreset,
-      syncGramModalFromInput,
-      syncGramModalFromSlider,
-      confirmAddGramItem,
-      saveCurrentDayNote,
-      toggleDayMood,
-      selectHistoryNoteDate,
-      openLightbox,
-      closeLightbox,
-      openSettingsModal,
-      closeSettingsModal,
-      saveSettingsGoals,
-      saveSettingsModelMode,
-      saveSettingsApiKey,
-      handleResetAllData,
-      exportBackupJSON,
-      importBackupJSON,
-      downloadStandaloneAppHTML,
-      downloadNetlifyZipBundle,
-      triggerToastUndo
-    });
+    function scrollFocusedInputIntoView(targetEl) {
+      if (!targetEl || !['INPUT', 'TEXTAREA', 'SELECT'].includes(targetEl.tagName)) return;
+      if (targetEl.id === 'chatComposerInput') {
+        scrollChatToBottom();
+        return;
+      }
+      const scrollParent = targetEl.closest('#view-workouts, #view-nutrition, #settingsModal, #gramModal');
+      if (scrollParent) {
+        try {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        } catch (e) {}
+      }
+    }
 
     function initIosKeyboardViewportLock() {
       const shell = document.getElementById('appShell');
@@ -4333,6 +4989,8 @@
 
         if (state.activeTab === 'chat') {
           scrollChatToBottom();
+        } else if (document.activeElement) {
+          scrollFocusedInputIntoView(document.activeElement);
         }
       };
 
@@ -4342,10 +5000,16 @@
       }
       window.addEventListener('resize', syncViewport);
       window.addEventListener('scroll', () => window.scrollTo(0, 0), { passive: true });
-      document.addEventListener('focusin', () => {
+      document.addEventListener('focusin', e => {
         syncViewport();
-        setTimeout(syncViewport, 80);
-        setTimeout(syncViewport, 260);
+        setTimeout(() => {
+          syncViewport();
+          scrollFocusedInputIntoView(e.target);
+        }, 90);
+        setTimeout(() => {
+          syncViewport();
+          scrollFocusedInputIntoView(e.target);
+        }, 300);
       });
       document.addEventListener('focusout', () => {
         setTimeout(syncViewport, 80);
@@ -4361,6 +5025,7 @@
         applyAppConfigToDOM();
         initIosKeyboardViewportLock();
         initDragDropAndPaste();
+        renderChatThreadsBar();
         renderChatStream();
         renderWorkoutsView();
         renderNutritionView();
